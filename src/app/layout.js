@@ -1,19 +1,21 @@
+// app/layout.js
 import { Inter, JetBrains_Mono, Space_Grotesk, Caveat } from "next/font/google";
-import "./globals.css";
-import ClientLayout from './layout-client';
 import Script from "next/script";
+import "./globals.css";
+import ClientLayout from "./layout-client";
+import { SITE, OPEN_GRAPH } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  display: "swap", // Prevent font blocking
+  display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  display: "swap", // Prevent font blocking
+  display: "swap",
   fallback: ["monospace"],
 });
 
@@ -23,13 +25,17 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-// Handwritten-style font used for the "signature" line in the About section
+// Handwritten-style font for the "signature" line in the About section
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
   display: "swap",
   fallback: ["cursive"],
 });
+
+const fontVariables = [inter, jetbrainsMono, spaceGrotesk, caveat]
+  .map((font) => font.variable)
+  .join(" ");
 
 export const viewport = {
   themeColor: [
@@ -40,48 +46,27 @@ export const viewport = {
   initialScale: 1,
 };
 
+// No canonical or og:url here: child pages would inherit them.
 export const metadata = {
-  metadataBase: new URL("https://udittiwari.in"),
-
+  metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
   title: {
-    default: "Udit Kumar Tiwari | Full Stack Developer & AI Specialist",
-    template: "%s | Udit Kumar Tiwari",
+    default: SITE.title,
+    template: `%s | ${SITE.name}`,
   },
-
-  description:
-    "Official portfolio of Udit Kumar Tiwari, Full Stack Developer specializing in React, Next.js & AI applications. Explore projects, tech stack & experience.",
-
+  description: SITE.description,
   keywords: [
     "Udit Kumar Tiwari",
     "Udit Tiwari",
-    "Udit",
-    "udittiwari.in",
     "Full Stack Developer",
     "React Developer",
     "Next.js Developer",
-    "AI Specialist",
-    "AI Applications Developer",
-    "Software Engineer Portfolio",
-    "Frontend Developer",
-    "Backend Developer",
-    "MERN Stack Developer",
-    "TypeScript",
-    "JavaScript",
     "Node.js",
-    "Tailwind CSS",
-    "Web Developer India"
+    "Web Developer India",
   ],
-
-  authors: [
-    {
-      name: "Udit Kumar Tiwari",
-      url: "https://udittiwari.in",
-    },
-  ],
-
-  creator: "Udit Kumar Tiwari",
-  publisher: "Udit Kumar Tiwari",
-
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  publisher: SITE.name,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -90,191 +75,119 @@ export const metadata = {
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/favicon.ico",
   },
-
   manifest: "/manifest.json",
-
   robots: {
     index: true,
     follow: true,
-    nocache: false,
     googleBot: {
       index: true,
       follow: true,
-      noimageindex: false,
       "max-image-preview": "large",
       "max-snippet": -1,
       "max-video-preview": -1,
     },
   },
-
-  openGraph: {
-    title: "Udit Kumar Tiwari | Full Stack Developer & AI Specialist",
-    description:
-      "Official portfolio of Udit Kumar Tiwari, Full Stack Developer specializing in React, Next.js & AI applications. Explore projects, tech stack & experience.",
-    url: "https://udittiwari.in",
-    siteName: "Udit Kumar Tiwari",
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: "https://udittiwari.in/og-image.jpg",
-        secureUrl: "https://udittiwari.in/og-image.jpg",
-        width: 1200,
-        height: 1200,
-        type: "image/jpeg",
-        alt: "Udit Kumar Tiwari - Full Stack Developer & AI Specialist",
-      },
-    ],
-  },
-
+  openGraph: OPEN_GRAPH,
   twitter: {
     card: "summary_large_image",
-    title: "Udit Kumar Tiwari | Full Stack Developer & AI Specialist",
-    description:
-      "Official portfolio of Udit Kumar Tiwari, Full Stack Developer specializing in React, Next.js & AI applications.",
-    images: ["https://udittiwari.in/og-image.jpg"],
+    title: SITE.title,
+    description: SITE.description,
+    images: [SITE.ogImage.url],
     creator: "@uditkrtiwari",
-  },
-
-  alternates: {
-    canonical: "https://udittiwari.in",
   },
 };
 
+// Sitewide entities: the website and the person behind it.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: `${SITE.url}/`,
+      name: SITE.name,
+      // Order = preference. The lowercase domain stays last as a backup.
+      alternateName: [SITE.shortName, SITE.domain],
+      description: SITE.description,
+      publisher: { "@id": `${SITE.url}/#person` },
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE.url}/#person`,
+      name: SITE.name,
+      alternateName: [SITE.shortName, "uditkrtiwari"],
+      url: `${SITE.url}/`,
+      image: {
+        "@type": "ImageObject",
+        "@id": `${SITE.url}/#personImage`,
+        url: `${SITE.url}/assets/udit-kumar-tiwari.jpg`,
+        contentUrl: `${SITE.url}/assets/udit-kumar-tiwari.jpg`,
+        caption: SITE.ogImage.alt,
+        width: 1200,
+        height: 1200,
+      },
+      jobTitle: "Full Stack Developer & AI Specialist",
+      description:
+        "Full Stack Developer specializing in React, Next.js, and AI-powered web applications.",
+      sameAs: [
+        "https://github.com/Udit004",
+        "https://www.linkedin.com/in/udit-kumar-tiwari-2b2a15216",
+        "https://www.instagram.com/uditkumar_004/",
+        "https://twitter.com/UditKrTiwari",
+      ],
+      knowsAbout: [
+        "React.js",
+        "Next.js",
+        "Node.js",
+        "Full Stack Development",
+        "Artificial Intelligence Applications",
+        "Web Architecture",
+        "JavaScript",
+        "TypeScript",
+        "Tailwind CSS",
+      ],
+    },
+  ],
+};
+
+// Runs before first paint to prevent a theme flash.
 const themeScript = `
 (function() {
   try {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    var savedTheme = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+    document.documentElement.classList.toggle('dark', isDark);
   } catch (e) {}
 })();
 `;
 
 export default function RootLayout({ children }) {
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://udittiwari.in/#website",
-        "url": "https://udittiwari.in/",
-        "name": "Udit Kumar Tiwari",
-        "alternateName": [
-          "Udit Tiwari",
-          "Udit Kumar Tiwari Portfolio"
-        ],
-        "description": "Official portfolio of Udit Kumar Tiwari, Full Stack Developer & AI Specialist.",
-        "publisher": {
-          "@id": "https://udittiwari.in/#person"
-        },
-        "inLanguage": "en-US"
-      },
-      {
-        "@type": "Person",
-        "@id": "https://udittiwari.in/#person",
-        "name": "Udit Kumar Tiwari",
-        "alternateName": ["Udit", "Udit Tiwari", "uditkrtiwari"],
-        "url": "https://udittiwari.in",
-        "image": {
-          "@type": "ImageObject",
-          "@id": "https://udittiwari.in/#personImage",
-          "url": "https://udittiwari.in/assets/udit-kumar-tiwari.jpg",
-          "contentUrl": "https://udittiwari.in/assets/udit-kumar-tiwari.jpg",
-          "caption": "Udit Kumar Tiwari - Full Stack Developer & AI Specialist",
-          "width": 1200,
-          "height": 1200
-        },
-        "jobTitle": "Full Stack Developer & AI Specialist",
-        "description": "Full Stack Developer specializing in React, Next.js, and AI-powered web applications.",
-        "sameAs": [
-          "https://github.com/Udit004",
-          "https://www.linkedin.com/in/udit-kumar-tiwari-2b2a15216",
-          "https://www.instagram.com/_uditkumar_004/",
-          "https://twitter.com/UditKrTiwari"
-        ],
-        "knowsAbout": [
-          "React.js",
-          "Next.js",
-          "Node.js",
-          "Full Stack Development",
-          "Artificial Intelligence Applications",
-          "Web Architecture",
-          "JavaScript",
-          "TypeScript",
-          "Tailwind CSS"
-        ]
-      },
-      {
-        "@type": "ProfilePage",
-        "@id": "https://udittiwari.in/#profilepage",
-        "url": "https://udittiwari.in/",
-        "name": "Udit Kumar Tiwari — Full Stack Developer & AI Specialist Portfolio",
-        "isPartOf": {
-          "@id": "https://udittiwari.in/#website"
-        },
-        "mainEntity": {
-          "@id": "https://udittiwari.in/#person"
-        },
-        "primaryImageOfPage": {
-          "@id": "https://udittiwari.in/#personImage"
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://udittiwari.in/#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://udittiwari.in/"
-          }
-        ]
-      }
-    ]
-  };
-
   return (
-    <html lang="en">
+    // The theme script edits <html>'s class before React hydrates,
+    // so the hydration warning is suppressed on this element.
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Critical inline script to prevent theme flash */}
-        <script
-          dangerouslySetInnerHTML={{ __html: themeScript }}
-          suppressHydrationWarning
-        />
-        {/* Preconnect to font services for faster loading */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Preconnect to CDN for icon loading */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-
-        {/* Preconnect to Google Tag Manager and Microsoft Clarity */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://www.clarity.ms" />
-
-        {/* WhatsApp & Social Open Graph direct tags */}
-        <meta property="og:site_name" content="Udit Kumar Tiwari" />
-        <meta property="og:image" content="https://udittiwari.in/og-image.jpg" />
-        <meta property="og:image:secure_url" content="https://udittiwari.in/og-image.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="1200" />
-        <meta property="og:image:alt" content="Udit Kumar Tiwari - Full Stack Developer & AI Specialist" />
-        <link rel="image_src" href="https://udittiwari.in/og-image.jpg" />
       </head>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${caveat.variable} antialiased font-sans`}>
-        {/* Google Analytics (gtag.js) */}
+      <body className={`${fontVariables} antialiased font-sans`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
+
+        <ClientLayout>{children}</ClientLayout>
+
+        {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-YYB08TT5QT"
           strategy="afterInteractive"
@@ -284,33 +197,20 @@ export default function RootLayout({ children }) {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-
             gtag('config', 'G-YYB08TT5QT');
           `}
         </Script>
 
-        {/* Microsoft Clarity UI Analytics */}
+        {/* Microsoft Clarity */}
         <Script id="microsoft-clarity" strategy="afterInteractive">
           {`
             (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
             })(window, document, "clarity", "script", "z48prtjxpy");
           `}
         </Script>
-
-        <ClientLayout>
-          {children}
-        </ClientLayout>
-
-        <script
-          id="structured-data-schema"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData),
-          }}
-        />
       </body>
     </html>
   );
