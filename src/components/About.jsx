@@ -229,28 +229,56 @@ const About = () => {
                 }}
               />
 
-              {/* Card (image only) */}
+              {/* Card (image only) with dual opposite clockwise border sweep */}
               <div
-                className="relative rounded-3xl overflow-hidden"
+                className="relative rounded-3xl p-[1.5px]"
                 style={{
-                  background: "linear-gradient(160deg, rgba(23, 2, 38, 0.6) 0%, rgba(15,5,30,0.85) 60%)",
-                  border: "1px solid rgba(64, 63, 64, 0.3)",
-                  boxShadow: "0 25px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)",
+                  boxShadow: "0 25px 60px rgba(0,0,0,0.6)",
                   zIndex: 1,
                 }}
               >
-                {/* Portrait — grayscale to match reference */}
-                <div className="relative w-full aspect-[3/4]">
-                  <Image
-                    src="/assets/aboutSection/aboutSection_Image.png"
-                    alt="Udit Kumar Tiwari - Full Stack Developer"
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 280px, 320px"
-                    className="object-cover object-top grayscale contrast-125"
+                {/* Outer soft glow from the 2 opposite clockwise sweeps */}
+                <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden opacity-75 blur-md">
+                  <div
+                    className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+                    style={{
+                      background:
+                        "conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgba(168,85,247,0.9) 85deg, rgba(34,211,238,0.95) 95deg, transparent 120deg, transparent 240deg, rgba(236,72,153,0.9) 265deg, rgba(168,85,247,0.95) 275deg, transparent 300deg, transparent 360deg)",
+                    }}
                   />
-                  {/* Gradient fade at bottom */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0316] via-transparent to-transparent" />
+                </div>
+
+                {/* Crisp 1.5px border with 2 opposite clockwise rotating sweeps */}
+                <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden bg-white/10">
+                  <div
+                    className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+                    style={{
+                      background:
+                        "conic-gradient(from 0deg, transparent 0deg, transparent 65deg, rgba(168,85,247,0.95) 88deg, rgba(34,211,238,1) 95deg, transparent 115deg, transparent 245deg, rgba(236,72,153,0.95) 268deg, rgba(168,85,247,1) 275deg, transparent 295deg, transparent 360deg)",
+                    }}
+                  />
+                </div>
+
+                <div
+                  className="relative rounded-[calc(1.5rem-1.5px)] overflow-hidden"
+                  style={{
+                    background: "linear-gradient(160deg, rgba(23, 2, 38, 0.95) 0%, rgba(15,5,30,0.98) 60%)",
+                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
+                  }}
+                >
+                  {/* Portrait — grayscale to match reference */}
+                  <div className="relative w-full aspect-[3/4]">
+                    <Image
+                      src="/assets/aboutSection/aboutSection_Image.png"
+                      alt="Udit Kumar Tiwari - Full Stack Developer"
+                      fill
+                      priority
+                      sizes="(max-width: 640px) 280px, 320px"
+                      className="object-cover object-top grayscale contrast-125"
+                    />
+                    {/* Gradient fade at bottom */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0316] via-transparent to-transparent" />
+                  </div>
                 </div>
               </div>
 

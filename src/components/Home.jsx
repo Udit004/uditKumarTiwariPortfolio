@@ -3,7 +3,6 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Code2, Bot, Palette, ArrowUpRight, MessageSquare } from "lucide-react";
 import CustomTypeAnimation from "./CustomTypeAnimation";
-import SocialIcons from "./SocialIcons";
 import gsap from "gsap";
 
 /* ─────────────────────────────────────────
@@ -281,15 +280,14 @@ const Home = () => {
           {/* ──────── LEFT CONTENT ──────── */}
           <div ref={leftRef} className="flex flex-col items-start">
 
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 text-sm font-medium mb-7">
-              <Code2 size={14} />
-              Full Stack Developer
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse ml-1" />
+            {/* Availability Badge */}
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 text-sm font-medium mb-6">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              Available for Opportunities
             </div>
 
             {/* Hi, I'm Udit Kumar Tiwari */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight mb-3">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight mb-2">
               <span className="block text-2xl sm:text-3xl lg:text-4xl text-gray-300 font-medium mb-1">
                 Hi, I&apos;m
               </span>
@@ -303,15 +301,8 @@ const Home = () => {
               </span>
             </h1>
 
-            {/* Tagline */}
-            <p className="text-gray-300 text-base sm:text-lg mb-2 font-medium">
-              Full Stack Developer &amp; AI Specialist crafting digital experiences that are fast, scalable, and impactful.
-            </p>
-
             {/* GSAP type animation */}
-            <div className="mb-0">
-              <CustomTypeAnimation />
-            </div>
+            <CustomTypeAnimation />
 
             {/* Description */}
             <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
@@ -320,8 +311,7 @@ const Home = () => {
               <span className="text-purple-400 font-semibold">Node.js</span>,{" "}
               <span className="text-purple-400 font-semibold">Next.js</span>, and{" "}
               <span className="text-pink-400 font-semibold">AI-powered</span> applications.
-              <br />
-              I build modern web solutions that solve real-world problems.
+              I craft fast, scalable web solutions that solve real-world problems.
             </p>
 
             {/* CTA Buttons */}
@@ -378,9 +368,6 @@ const Home = () => {
                 color="bg-green-600/80"
               />
             </div>
-
-            {/* Social Icons */}
-            {/* <SocialIcons variant="home" /> */}
           </div>
 
           {/* ──────── RIGHT VISUAL ──────── */}
