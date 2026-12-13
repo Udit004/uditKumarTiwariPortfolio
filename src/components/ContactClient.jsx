@@ -1,6 +1,5 @@
-"use client"
-import React, { useState, useCallback, memo, Fragment } from "react";
-import Image from "next/image";
+"use client";
+import React, { useState, useCallback, memo } from "react";
 import {
   Mail,
   User,
@@ -9,15 +8,11 @@ import {
   Linkedin,
   Github,
   Instagram,
-  Lightbulb,
-  Users,
-  Rocket,
-  Headphones,
   Sparkles,
   Lock,
   Tag,
-  Check,
 } from "lucide-react";
+import SectionHeader from "./projectSection/SectionHeader";
 
 // Icon lookup so data arrays can stay plain/serializable
 const iconMap = {
@@ -25,66 +20,10 @@ const iconMap = {
   Linkedin,
   Github,
   Instagram,
-  Lightbulb,
-  Users,
-  Rocket,
-  Headphones,
-  MessageSquare,
-  Check,
 };
 
 /* ------------------------------------------------------------------ */
-/*  Left column — intro copy                                          */
-/* ------------------------------------------------------------------ */
-const IntroHeader = memo(() => (
-  <div>
-    <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 mb-6">
-      <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
-      <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-purple-300">
-        Let&apos;s Talk
-      </span>
-    </div>
-
-    <h2 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-bold leading-tight text-white mb-3">
-      Let&apos;s{" "}
-      <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-blue-400 bg-clip-text text-transparent">
-        Connect
-      </span>
-    </h2>
-    <div className="h-1 w-16 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 mb-6" />
-
-    <p className="text-gray-400 text-base sm:text-lg leading-relaxed max-w-md">
-      Have a project in mind or just want to say hello? I&apos;m always open
-      to discussing new ideas, collaborations, or opportunities.
-    </p>
-  </div>
-));
-IntroHeader.displayName = "IntroHeader";
-
-/* ------------------------------------------------------------------ */
-/*  Left column — illustration showcase                               */
-/* ------------------------------------------------------------------ */
-const FeatureShowcase = memo(() => (
-  <div className="relative flex items-center justify-center py-2 sm:py-4 w-full">
-    {/* Ambient radial glow */}
-    <div className="pointer-events-none absolute h-64 w-4/5 sm:h-80 sm:w-full rounded-full bg-gradient-to-tr from-purple-600/30 via-fuchsia-600/20 to-blue-600/25 blur-3xl opacity-80" />
-
-    {/* Center contact illustration */}
-    <div className="relative w-full max-w-lg lg:max-w-xl h-64 sm:h-80 md:h-96 lg:h-[22rem] transition-transform duration-500 hover:scale-[1.02]">
-      <Image
-        src="/assets/contact/contact.png"
-        alt="Contact illustration"
-        fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
-        className="object-contain drop-shadow-[0_15px_45px_rgba(168,85,247,0.45)]"
-      />
-    </div>
-  </div>
-));
-FeatureShowcase.displayName = "FeatureShowcase";
-
-/* ------------------------------------------------------------------ */
-/*  Left column — social links                                        */
+/*  Social links                                                      */
 /* ------------------------------------------------------------------ */
 const SocialDivider = memo(() => (
   <div className="my-8 sm:my-10 flex items-center gap-3">
@@ -132,7 +71,7 @@ const SocialGrid = memo(({ contactIcons }) => (
 SocialGrid.displayName = "SocialGrid";
 
 /* ------------------------------------------------------------------ */
-/*  Right column — message form                                       */
+/*  Message form field                                                */
 /* ------------------------------------------------------------------ */
 const FormField = memo(
   ({ id, name, type = "text", icon: Icon, placeholder, value, onChange, textarea }) => {
@@ -171,118 +110,6 @@ const FormField = memo(
 );
 FormField.displayName = "FormField";
 
-const STEPS = [
-  {
-    number: "01",
-    icon: "MessageSquare",
-    title: "Your Message",
-    subtitle: "Share your ideas",
-    filled: false,
-  },
-  {
-    number: "02",
-    icon: "Mail",
-    title: "In My Inbox",
-    subtitle: "I'll review it",
-    filled: false,
-  },
-  {
-    number: "03",
-    icon: "Check",
-    title: "Let's Collaborate",
-    subtitle: "We'll make it happen",
-    filled: true,
-  },
-];
-
-const ProcessSteps = memo(() => (
-  <div className="mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-7 shadow-xl shadow-black/20 backdrop-blur-sm">
-    <div className="mb-5 flex items-center justify-between border-b border-white/5 pb-3">
-      <div className="flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-purple-400 animate-pulse" />
-        <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-purple-300">
-          What Happens Next
-        </span>
-      </div>
-      <span className="text-[11px] text-gray-500 hidden sm:inline">3-step process</span>
-    </div>
-
-    {/* Mobile layout: Connected vertical timeline with side-by-side text */}
-    <div className="flex flex-col sm:hidden">
-      {STEPS.map((step, i) => {
-        const Icon = iconMap[step.icon];
-        const isLast = i === STEPS.length - 1;
-        return (
-          <div key={step.number} className="flex items-stretch gap-3.5">
-            {/* Left node with continuous vertical connecting line */}
-            <div className="flex flex-col items-center">
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ${
-                  step.filled
-                    ? "border-transparent bg-gradient-to-br from-purple-500 to-blue-500 text-white shadow-lg shadow-purple-500/30"
-                    : "border-white/15 bg-white/[0.03] text-gray-300"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              {!isLast && (
-                <div className="my-1.5 w-0.5 flex-1 min-h-[1.75rem] bg-gradient-to-b from-purple-500/40 via-blue-500/30 to-white/10" />
-              )}
-            </div>
-
-            {/* Right text content aligned horizontally with icon */}
-            <div className={`flex-1 ${isLast ? "pb-0" : "pb-4"}`}>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-purple-400">
-                  {step.number}
-                </span>
-                <p className="text-sm font-semibold text-white">{step.title}</p>
-              </div>
-              <p className="mt-0.5 text-xs text-gray-400">{step.subtitle}</p>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-
-    {/* Desktop & Tablet layout: Horizontal stepper */}
-    <div className="hidden sm:flex sm:items-start sm:justify-between sm:gap-4">
-      {STEPS.map((step, i) => {
-        const Icon = iconMap[step.icon];
-        const isLast = i === STEPS.length - 1;
-        return (
-          <Fragment key={step.number}>
-            <div className="flex flex-1 flex-col gap-2.5 max-w-[11.5rem]">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ${
-                    step.filled
-                      ? "border-transparent bg-gradient-to-br from-purple-500 to-blue-500 text-white shadow-lg shadow-purple-500/30"
-                      : "border-white/15 bg-white/[0.03] text-gray-300"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                </div>
-                <span className="font-mono text-xs font-bold text-purple-400">
-                  {step.number}
-                </span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">{step.title}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{step.subtitle}</p>
-              </div>
-            </div>
-            {!isLast && (
-              <div className="mt-5 flex-1 border-t border-dashed border-white/15" />
-            )}
-          </Fragment>
-        );
-      })}
-    </div>
-  </div>
-));
-ProcessSteps.displayName = "ProcessSteps";
-
 /* ------------------------------------------------------------------ */
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
@@ -318,20 +145,41 @@ const ContactClient = ({ contactIcons }) => {
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-14 items-start">
-      {/* Left column */}
-      <div className="flex flex-col">
-        <IntroHeader />
-        <div className="mt-8 sm:mt-10">
-          <FeatureShowcase />
-        </div>
-        <SocialDivider />
-        <SocialGrid contactIcons={contactIcons} />
-      </div>
+    <div className="flex flex-col items-center">
+      {/* Centered section header matching other sections */}
+      <SectionHeader
+        eyebrow="LET'S TALK"
+        title="Let's"
+        highlight="Connect"
+        subtitle="Have a project in mind or just want to say hello? I'm always open to discussing new ideas, collaborations, or opportunities."
+      />
 
-      {/* Right column */}
-      <div className="flex flex-col">
-        <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-white/[0.02] p-6 sm:p-8 shadow-2xl shadow-black/40 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:border-purple-500/35 hover:bg-white/[0.035] hover:shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(168,85,247,0.15)]">
+      {/* Centered form card + social links below */}
+      <div className="w-full max-w-2xl mx-auto">
+        <div className="group relative rounded-2xl sm:rounded-3xl p-[1.5px] transition-all duration-500 hover:-translate-y-1 shadow-2xl shadow-black/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(168,85,247,0.18)]">
+          {/* Outer soft glow from the 2 opposite clockwise sweeps */}
+          <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden opacity-75 blur-md">
+            <div
+              className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgba(168,85,247,0.9) 85deg, rgba(34,211,238,0.95) 95deg, transparent 120deg, transparent 240deg, rgba(236,72,153,0.9) 265deg, rgba(168,85,247,0.95) 275deg, transparent 300deg, transparent 360deg)",
+              }}
+            />
+          </div>
+
+          {/* Crisp 1.5px border with 2 opposite clockwise rotating sweeps */}
+          <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-white/10">
+            <div
+              className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, transparent 0deg, transparent 65deg, rgba(168,85,247,0.95) 88deg, rgba(34,211,238,1) 95deg, transparent 115deg, transparent 245deg, rgba(236,72,153,0.95) 268deg, rgba(168,85,247,1) 275deg, transparent 295deg, transparent 360deg)",
+              }}
+            />
+          </div>
+
+          <div className="relative overflow-hidden rounded-[calc(1rem-1.5px)] sm:rounded-[calc(1.5rem-1.5px)] bg-[#080414]/95 p-6 sm:p-8 backdrop-blur-xl">
           {/* Ambient interactive gradient glow */}
           <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-purple-500/20 via-fuchsia-500/10 to-transparent blur-3xl transition-all duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 opacity-40" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-tr from-blue-500/15 via-purple-500/10 to-transparent blur-3xl transition-all duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 opacity-30" />
@@ -434,9 +282,12 @@ const ContactClient = ({ contactIcons }) => {
               .
             </p>
           </form>
+          </div>
         </div>
 
-        <ProcessSteps />
+        {/* Social links placed below the form card */}
+        <SocialDivider />
+        <SocialGrid contactIcons={contactIcons} />
       </div>
     </div>
   );
