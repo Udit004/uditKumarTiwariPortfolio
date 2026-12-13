@@ -24,7 +24,7 @@ const Navbar = () => {
       setScrolled(window.scrollY > 20);
 
       if (isHomeRoute) {
-        const sections = ["home", "about", "skills", "experience", "projects", "contact"];
+        const sections = ["home", "about", "skills", "experience", "projects", "certificates", "contact"];
         const scrollPosition = window.scrollY + 100;
 
         for (const section of sections) {
@@ -52,7 +52,7 @@ const Navbar = () => {
   }, [isHomeRoute]);
 
   const navItems = isHomeRoute
-    ? ["Home", "About", "Skills", "Experience", "Projects", "Contact", "Blog"]
+    ? ["Home", "About", "Skills", "Experience", "Projects", "Certificates", "Contact", "Blog"]
     : ["Portfolio", "Blog"];
 
   const handleNavClick = (item) => {

@@ -29,6 +29,11 @@ const Projects = dynamic(() => import('../components/projectSection/Projects'), 
   ssr: true
 })
 
+const Certificates = dynamic(() => import('../components/certificateSection/Certificates'), {
+  loading: () => null,
+  ssr: true
+})
+
 const Contact = dynamic(() => import('../components/Contact'), {
   loading: () => null,
   ssr: true
@@ -53,6 +58,7 @@ const Page = () => {
       <Skills />
       <Experience />
       <Projects />
+      <Certificates />
       <Contact />
       <ChatbotWrapper />
       <Footer />
