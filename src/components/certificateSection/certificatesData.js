@@ -4,35 +4,32 @@ export const certificatesData = [
     title: "Software Development Internship",
     issuer: "ArclogiQ Softwares Pvt. Ltd.",
     date: "16 Sep 2025 – 29 Dec 2025",
+    highlight: "Duration: 3 Months",
     category: "Internship",
-    description:
-      "Completed a three-month internship as a Software Development Intern, contributing to software development tasks, debugging, application enhancements, and development workflows.",
+    image: "/assets/certificates/cert-1.jpg",
     link: "https://drive.google.com/file/d/1kbG4ildP8G5SRoodIOBVPp2qXTNcxKDu/view?usp=drive_link",
-    previewUrl:
-      "https://drive.google.com/file/d/1kbG4ildP8G5SRoodIOBVPp2qXTNcxKDu/preview",
+    accent: "from-purple-500/25 via-blue-500/15 to-cyan-500/20",
   },
   {
     id: "cert-2",
     title: "AWS Academy Graduate - Cloud Foundations",
     issuer: "AWS Academy",
-    date: "Issued 24 May 2026 · 20 hours",
+    date: "Issued 24 May 2026",
+    highlight: "Course Hours: 20 Hours",
     category: "Training Badge",
-    description:
-      "Certificate of Completion for AWS Academy Graduate - Cloud Foundations - Training Badge (20 course hours completed). Digital badge: credly.com/go/2x55c4T6",
+    image: "/assets/certificates/cert-2.png",
     link: "https://drive.google.com/file/d/14Z4aLJkpkI4kBhxwmt94CwplWlqjUfeT/view?usp=drive_link",
-    previewUrl:
-      "https://drive.google.com/file/d/14Z4aLJkpkI4kBhxwmt94CwplWlqjUfeT/preview",
+    accent: "from-cyan-500/25 via-teal-500/15 to-amber-500/15",
   },
   {
     id: "cert-3",
     title: "Privacy and Security in Online Social Media",
     issuer: "NPTEL · IIIT Hyderabad",
-    date: "Jul–Oct 2026 · 12 weeks",
+    date: "Jul – Oct 2026",
+    highlight: "Score: 80%",
     category: "Elite Certification",
-    description:
-      "NPTEL Online Certification (Elite, 80% consolidated score — Online Assignments 24.47/25, Proctored Exam 54.75/75, 4 credits). Roll No: NPTEL26CS141S958201172",
+    image: "/assets/certificates/cert-3.jpg",
     link: "https://drive.google.com/file/d/1Z-TbwWNxRykoja2WF7l_8LYb2tWclDmO/view?usp=drive_link",
-    previewUrl:
-      "https://drive.google.com/file/d/1Z-TbwWNxRykoja2WF7l_8LYb2tWclDmO/preview",
+    accent: "from-pink-500/25 via-purple-500/15 to-cyan-500/15",
   },
 ];

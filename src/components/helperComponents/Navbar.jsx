@@ -87,7 +87,7 @@ const Navbar = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: "easeOut" }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 xl:px-10 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 xl:px-10 py-2.5">
 
           {/* ── Logo ── */}
           <Link href="/" prefetch={true}>
@@ -97,7 +97,7 @@ const Navbar = () => {
               whileTap={{ scale: 0.97 }}
             >
               {/* Icon with glow ring */}
-              <div className="relative flex-shrink-0" style={{ width: "48px", height: "48px" }}>
+              <div className="relative flex-shrink-0" style={{ width: "38px", height: "38px" }}>
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full blur-sm opacity-60 group-hover:opacity-90 transition-opacity duration-300" />
                 <img
                   src="/assets/iconImage.png"
@@ -108,10 +108,10 @@ const Navbar = () => {
 
               {/* Text */}
               <div className="flex flex-col leading-none">
-                <span className="text-base font-bold text-white tracking-wide">
+                <span className="text-sm font-bold text-white tracking-wide">
                   Udit&apos;s Portfolio
                 </span>
-                <span className="text-xs text-purple-400 font-medium tracking-widest mt-1 uppercase">
+                <span className="text-[10px] text-purple-400 font-medium tracking-widest mt-0.5 uppercase">
                   Web Developer
                 </span>
               </div>
