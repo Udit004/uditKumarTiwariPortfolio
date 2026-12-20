@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 
 const quotes = [
@@ -96,27 +95,21 @@ const QuoteCarousel = () => {
 
         {/* Animated Quote Content */}
         <div className="relative z-10 min-h-[120px] sm:min-h-[130px] flex flex-col items-center justify-center px-2 sm:px-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={quoteIndex}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex flex-col items-center"
-            >
-              <p className="text-lg sm:text-xl md:text-2xl font-medium text-gray-100 leading-relaxed max-w-2xl">
-                &ldquo;{current.text}&rdquo;
-              </p>
-              <div className="mt-5 flex items-center gap-2.5">
-                <span className="h-px w-6 bg-gradient-to-r from-transparent to-purple-400/70" />
-                <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-purple-300">
-                  {current.author}
-                </span>
-                <span className="h-px w-6 bg-gradient-to-l from-transparent to-cyan-400/70" />
-              </div>
-            </motion.div>
-          </AnimatePresence>
+          <div
+            key={quoteIndex}
+            className="flex flex-col items-center transition-opacity duration-300 ease-out"
+          >
+            <p className="text-lg sm:text-xl md:text-2xl font-medium text-gray-100 leading-relaxed max-w-2xl">
+              &ldquo;{current.text}&rdquo;
+            </p>
+            <div className="mt-5 flex items-center gap-2.5">
+              <span className="h-px w-6 bg-gradient-to-r from-transparent to-purple-400/70" />
+              <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-purple-300">
+                {current.author}
+              </span>
+              <span className="h-px w-6 bg-gradient-to-l from-transparent to-cyan-400/70" />
+            </div>
+          </div>
         </div>
 
         {/* Controls + Dots */}
@@ -157,14 +150,11 @@ const QuoteCarousel = () => {
         </div>
 
         {/* Bottom 5s Progress Bar */}
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5">
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5 overflow-hidden">
           {!isPaused && (
-            <motion.div
+            <div
               key={quoteIndex}
-              className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400"
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 5, ease: "linear" }}
+              className="h-full w-full origin-left bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 animate-[quote-progress_5s_linear_forwards]"
             />
           )}
         </div>

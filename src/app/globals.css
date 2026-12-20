@@ -162,6 +162,15 @@
   }
 }
 
+@keyframes quote-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Skip off-screen layout/paint for below-the-fold sections */
 .section-perf {
   content-visibility: auto;
