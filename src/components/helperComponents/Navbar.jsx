@@ -1,15 +1,12 @@
 "use client"
-import React, { useState, useContext, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
-import { DarkModeContext } from "../../contexts/DarkModeContext";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { throttle } from "../../lib/throttleDebounce";
 
 const Navbar = () => {
-  const { darkMode } = useContext(DarkModeContext);
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("Home");
@@ -47,7 +44,7 @@ const Navbar = () => {
       }
     }, 100);
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHomeRoute]);
@@ -61,7 +58,10 @@ const Navbar = () => {
       if (item === "Blog") {
         router.push("/blog");
       } else {
-        document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: "smooth" });
+        window.dispatchEvent(new CustomEvent("portfolio:reveal-all"));
+        requestAnimationFrame(() => {
+          document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: "smooth" });
+        });
       }
     } else {
       if (item === "Portfolio") router.push("/");
@@ -78,25 +78,18 @@ const Navbar = () => {
 
   return (
     <>
-      <motion.nav
+      <nav
         className={`fixed w-full top-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-slate-950/80 backdrop-blur-xl border-b border-white/5 shadow-xl shadow-black/50"
+            ? "bg-slate-950/85 md:backdrop-blur-xl border-b border-white/5 shadow-xl shadow-black/50"
             : "bg-transparent"
         }`}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 xl:px-10 py-2.5">
 
           {/* ── Logo ── */}
           <Link href="/" prefetch={true}>
-            <motion.div
-              className="flex items-center gap-3 group cursor-pointer"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-            >
+            <div className="flex items-center gap-3 group cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]">
               {/* Icon with glow ring */}
               <div className="relative flex-shrink-0" style={{ width: "38px", height: "38px" }}>
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full blur-sm opacity-60 group-hover:opacity-90 transition-opacity duration-300" />
@@ -119,20 +112,15 @@ const Navbar = () => {
                   Web Developer
                 </span>
               </div>
-            </motion.div>
+            </div>
           </Link>
 
           {/* ── Desktop nav links ── */}
           <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item, index) => {
+            {navItems.map((item) => {
               const active = isItemActive(item);
               return (
-                <motion.div
-                  key={item}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 + index * 0.06, ease: "easeOut" }}
-                >
+                <div key={item}>
                   {isHomeRoute && item !== "Blog" ? (
                     <button
                       onClick={() => handleNavClick(item)}
@@ -143,7 +131,6 @@ const Navbar = () => {
                       }`}
                     >
                       {item}
-                      {/* Underline */}
                       <span
                         className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300 ${
                           active ? "w-3/4 opacity-100" : "w-0 opacity-0 group-hover:w-2/3 group-hover:opacity-70"
@@ -168,35 +155,14 @@ const Navbar = () => {
                       />
                     </Link>
                   )}
-                </motion.div>
+                </div>
               );
             })}
+          </div>
 
-            {/* ── Theme toggle — COMMENTED OUT ──
-            <motion.button
-              onClick={toggleDarkMode}
-              aria-label="Toggle Dark Mode"
-              className="relative ml-4 p-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 cursor-pointer group"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <AnimatePresence mode="wait">
-                {darkMode ? (
-                  <motion.div key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>
-                    <Sun className="text-yellow-400 w-5 h-5" size={18} />
-                  </motion.div>
-                ) : (
-                  <motion.div key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.25 }}>
-                    <Moon className="text-blue-300 w-5 h-5" size={18} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-purple-500" />
-            </motion.button>
-            ── END Theme toggle ── */}
-
-            {/* Decorative dot (from reference image) */}
-            <div className="ml-3 flex flex-col items-center gap-1 opacity-80">
+          {/* ── Right status badge (desktop) ── */}
+          <div className="hidden md:flex items-center">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="9" cy="5" r="2.5" stroke="rgba(168,85,247,0.8)" strokeWidth="1.5" />
                 <line x1="9" y1="7.5" x2="9" y2="14" stroke="rgba(168,85,247,0.5)" strokeWidth="1.2" strokeLinecap="round" />
@@ -207,102 +173,74 @@ const Navbar = () => {
           </div>
 
           {/* ── Mobile hamburger ── */}
-          <motion.button
+          <button
             type="button"
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-200 active:scale-95 cursor-pointer"
           >
-            <AnimatePresence mode="wait">
-              {isOpen ? (
-                <motion.div key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                  <X size={22} />
-                </motion.div>
-              ) : (
-                <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                  <Menu size={22} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
-      </motion.nav>
+      </nav>
 
       {/* ── Mobile overlay menu ── */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-            />
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            onClick={() => setIsOpen(false)}
+          />
 
-            {/* Drawer */}
-            <motion.div
-              className="fixed top-20 right-4 w-64 z-50 md:hidden rounded-2xl border border-white/10 bg-slate-950/95 backdrop-blur-2xl shadow-2xl overflow-hidden"
-              initial={{ opacity: 0, scale: 0.92, y: -12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: -12 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-            >
-              {/* Header strip */}
-              <div className="px-5 py-3 border-b border-white/5 bg-gradient-to-r from-purple-600/20 to-transparent">
-                <span className="text-white text-sm font-semibold tracking-wide">Navigation</span>
-              </div>
+          {/* Drawer */}
+          <div className="fixed top-20 right-4 w-64 z-50 md:hidden rounded-2xl border border-white/10 bg-slate-950/95 shadow-2xl overflow-hidden">
+            {/* Header strip */}
+            <div className="px-5 py-3 border-b border-white/5 bg-gradient-to-r from-purple-600/20 to-transparent">
+              <span className="text-white text-sm font-semibold tracking-wide">Navigation</span>
+            </div>
 
-              {/* Links */}
-              <div className="p-3 space-y-1">
-                {navItems.map((item, index) => {
-                  const active = isItemActive(item);
-                  return (
-                    <motion.div
-                      key={item}
-                      initial={{ opacity: 0, x: -15 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      {isHomeRoute && item !== "Blog" ? (
-                        <button
-                          onClick={() => { handleNavClick(item); setIsOpen(false); }}
-                          className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-between group ${
-                            active
-                              ? "text-purple-400 bg-purple-500/10"
-                              : "text-gray-300 hover:text-white hover:bg-white/5"
-                          }`}
-                        >
-                          {item}
-                          {active && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />}
-                        </button>
-                      ) : (
-                        <Link
-                          href={item === "Blog" ? "/blog" : item === "Portfolio" ? "/" : `/#${item.toLowerCase()}`}
-                          prefetch={true}
-                          onClick={() => setIsOpen(false)}
-                          className={`w-full block px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-between ${
-                            active
-                              ? "text-purple-400 bg-purple-500/10"
-                              : "text-gray-300 hover:text-white hover:bg-white/5"
-                          }`}
-                        >
-                          {item}
-                          {active && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />}
-                        </Link>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+            {/* Links */}
+            <div className="p-3 space-y-1">
+              {navItems.map((item) => {
+                const active = isItemActive(item);
+                return (
+                  <div key={item}>
+                    {isHomeRoute && item !== "Blog" ? (
+                      <button
+                        onClick={() => { handleNavClick(item); setIsOpen(false); }}
+                        className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-between group ${
+                          active
+                            ? "text-purple-400 bg-purple-500/10"
+                            : "text-gray-300 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        {item}
+                        {active && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />}
+                      </button>
+                    ) : (
+                      <Link
+                        href={item === "Blog" ? "/blog" : item === "Portfolio" ? "/" : `/#${item.toLowerCase()}`}
+                        prefetch={true}
+                        onClick={() => setIsOpen(false)}
+                        className={`w-full block px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-between ${
+                          active
+                            ? "text-purple-400 bg-purple-500/10"
+                            : "text-gray-300 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        {item}
+                        {active && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />}
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 };

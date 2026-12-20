@@ -24,7 +24,7 @@ const StatPill = ({ icon: Icon, value, label, color }) => (
 const FloatingCard = ({ icon: Icon, title, subtitle, className, iconBg }) => (
   <div
     className={`flex items-center gap-3 px-4 py-3 rounded-2xl
-      border border-purple-500/25 bg-black/50 backdrop-blur-md
+      border border-purple-500/25 bg-slate-950/85 md:bg-black/50 md:backdrop-blur-md
       shadow-[0_10px_40px_rgba(0,0,0,0.4),0_0_25px_rgba(168,85,247,0.08)]
       max-w-[210px]
       ${className}`}
@@ -204,9 +204,9 @@ const Home = () => {
       }}
     >
 
-      {/* ── Perspective grid floor ── */}
+      {/* ── Perspective grid floor (desktop only to save mobile GPU/layout) ── */}
       <div
-        className="absolute left-0 right-0 bottom-0 pointer-events-none z-0"
+        className="hidden md:block absolute left-0 right-0 bottom-0 pointer-events-none z-0"
         style={{
           height: "320px",
           backgroundImage: `
@@ -234,8 +234,8 @@ const Home = () => {
         }}
       />
 
-      {/* ── Slow ambient orbs ── */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+      {/* ── Slow ambient orbs (desktop only to avoid mobile blur-3xl rasterization) ── */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute w-[500px] h-[500px] rounded-full blur-3xl opacity-20 animate-[float-slow_9s_ease-in-out_infinite] top-[-10%] left-[-5%]"
           style={{ background: "radial-gradient(circle, rgba(168,85,247,1), rgba(126,34,206,0.3), transparent)" }} />
         <div className="absolute w-72 h-72 rounded-full blur-3xl opacity-15 animate-[float-slower_12s_ease-in-out_infinite] bottom-[10%] right-[-3%]"

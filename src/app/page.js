@@ -1,13 +1,8 @@
 import React from 'react'
 import dynamic from 'next/dynamic'
 import Navbar from '../components/helperComponents/Navbar'
-
-// Static import for Navbar (critical for UX)
-// Dynamic imports for below-fold components
-const Home = dynamic(() => import('../components/Home'), {
-  loading: () => null,
-  ssr: true
-})
+import Home from '../components/Home'
+import LazySection from '../components/helperComponents/LazySection'
 
 const About = dynamic(() => import('../components/About'), {
   loading: () => null,
@@ -56,11 +51,21 @@ const Page = () => {
       <main>
         <Home />
         <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Certificates />
-        <Contact />
+        <LazySection id="skills" minHeight="900px">
+          <Skills />
+        </LazySection>
+        <LazySection id="experience" minHeight="800px">
+          <Experience />
+        </LazySection>
+        <LazySection id="projects" minHeight="1000px">
+          <Projects />
+        </LazySection>
+        <LazySection id="certificates" minHeight="800px">
+          <Certificates />
+        </LazySection>
+        <LazySection id="contact" minHeight="700px">
+          <Contact />
+        </LazySection>
       </main>
       <ChatbotWrapper />
       <Footer />
