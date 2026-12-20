@@ -49,7 +49,24 @@ const CertificatesClient = ({ certificates }) => {
       });
     }, el);
 
-    return () => ctx.revert();
+    // Keep ScrollTrigger pin offsets accurate when LazySections or Projects expand above
+    let refreshTimer;
+    let resizeObserver;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        if (refreshTimer) window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+          ScrollTrigger.refresh();
+        }, 120);
+      });
+      resizeObserver.observe(document.body);
+    }
+
+    return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      if (resizeObserver) resizeObserver.disconnect();
+      ctx.revert();
+    };
   }, [certificates.length]);
 
   const scrollToCertificate = (index) => {

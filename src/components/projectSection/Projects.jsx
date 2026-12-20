@@ -4,7 +4,7 @@ import ProjectsCTA from "./ProjectsCTA";
 import { projectsData, categories } from "./projectsData";
 
 const Projects = () => (
-  <section id="projects" className="section-perf relative min-h-screen overflow-hidden">
+  <section id="projects" className="relative min-h-screen overflow-hidden">
     <div className="relative z-10 py-20 px-4 sm:px-6">
       <div className="container mx-auto max-w-7xl">
         <div className="p-6 sm:p-8 md:p-12">

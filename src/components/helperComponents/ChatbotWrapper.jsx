@@ -43,23 +43,47 @@ const ChatbotWrapper = () => {
   if (!shouldLoad) {
     return (
       <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end select-none">
-        <button
-          type="button"
-          aria-label="Open AI Assistant chat with Marcos"
-          onPointerEnter={() => triggerLoad(false)}
-          onFocus={() => triggerLoad(false)}
-          onClick={() => triggerLoad(true)}
-          className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-xl shadow-purple-900/40 border border-white/20 hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer"
-        >
-          <span className="flex h-2.5 w-2.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400" />
-          </span>
-          <Bot className="w-5 h-5" />
-          <span className="text-xs font-semibold tracking-tight hidden sm:inline">
-            Chat with Marcos
-          </span>
-        </button>
+        <div className="relative rounded-full p-[1.5px] shadow-[0_12px_36px_rgba(0,0,0,0.65),0_0_24px_rgba(168,85,247,0.22)] transition-transform duration-200 hover:scale-105 active:scale-95">
+          {/* Outer soft glow from the sweeping border */}
+          <div className="pointer-events-none absolute inset-0 rounded-full overflow-hidden opacity-75 blur-sm">
+            <div
+              className="absolute left-1/2 top-1/2 h-[260%] w-[260%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgba(168,85,247,0.9) 85deg, rgba(34,211,238,0.95) 95deg, transparent 120deg, transparent 240deg, rgba(236,72,153,0.9) 265deg, rgba(168,85,247,0.95) 275deg, transparent 300deg, transparent 360deg)",
+              }}
+            />
+          </div>
+
+          {/* Crisp 1.5px sweeping border */}
+          <div className="pointer-events-none absolute inset-0 rounded-full overflow-hidden bg-white/15">
+            <div
+              className="absolute left-1/2 top-1/2 h-[260%] w-[260%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, transparent 0deg, transparent 65deg, rgba(168,85,247,0.95) 88deg, rgba(34,211,238,1) 95deg, transparent 115deg, transparent 245deg, rgba(236,72,153,0.95) 268deg, rgba(168,85,247,1) 275deg, transparent 295deg, transparent 360deg)",
+              }}
+            />
+          </div>
+
+          <button
+            type="button"
+            aria-label="Open AI Assistant chat with Marcos"
+            onPointerEnter={() => triggerLoad(false)}
+            onFocus={() => triggerLoad(false)}
+            onClick={() => triggerLoad(true)}
+            className="relative flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-950/65 backdrop-blur-xl text-white/95 hover:text-white transition-colors duration-200 cursor-pointer"
+            style={{
+              boxShadow:
+                "inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.04)",
+            }}
+          >
+            <Bot className="w-5 h-5 text-purple-400" />
+            <span className="text-xs font-semibold tracking-tight hidden sm:inline">
+              Chat with Marcos
+            </span>
+          </button>
+        </div>
       </div>
     );
   }
