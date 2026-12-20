@@ -30,9 +30,9 @@ const SkillCard = memo(({ skill, categoryColor }) => {
           
           {/* Text content */}
           <div className="text-center">
-            <h5 className="font-bold text-sm sm:text-base text-white mb-1 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-cyan-400 group-hover:bg-clip-text transition-all duration-300">
+            <h4 className="font-bold text-sm sm:text-base text-white mb-1 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-cyan-400 group-hover:bg-clip-text transition-all duration-300">
               {skill.name}
-            </h5>
+            </h4>
             <p className="text-xs sm:text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
               {skill.description}
             </p>

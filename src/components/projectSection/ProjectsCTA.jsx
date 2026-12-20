@@ -7,7 +7,7 @@ const ProjectsCTA = () => (
         <Code2 className="text-white" size={22} />
       </div>
       <div>
-        <h4 className="text-white font-semibold text-lg">Have a project in mind?</h4>
+        <h3 className="text-white font-semibold text-lg">Have a project in mind?</h3>
         <p className="text-gray-400 text-sm">
           Let's build something amazing together. I'm always open to discussing new opportunities.
         </p>

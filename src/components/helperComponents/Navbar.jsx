@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { DarkModeContext } from "../../contexts/DarkModeContext";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { throttle } from "../../lib/throttleDebounce";
 
 const Navbar = () => {
@@ -99,9 +100,12 @@ const Navbar = () => {
               {/* Icon with glow ring */}
               <div className="relative flex-shrink-0" style={{ width: "38px", height: "38px" }}>
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full blur-sm opacity-60 group-hover:opacity-90 transition-opacity duration-300" />
-                <img
+                <Image
                   src="/assets/iconImage.png"
                   alt="Udit Portfolio Logo"
+                  width={38}
+                  height={38}
+                  sizes="38px"
                   className="relative rounded-full object-cover border border-white/20 shadow-lg w-full h-full"
                 />
               </div>
@@ -193,7 +197,7 @@ const Navbar = () => {
 
             {/* Decorative dot (from reference image) */}
             <div className="ml-3 flex flex-col items-center gap-1 opacity-80">
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="9" cy="5" r="2.5" stroke="rgba(168,85,247,0.8)" strokeWidth="1.5" />
                 <line x1="9" y1="7.5" x2="9" y2="14" stroke="rgba(168,85,247,0.5)" strokeWidth="1.2" strokeLinecap="round" />
                 <circle cx="9" cy="15.5" r="1.5" fill="rgba(168,85,247,0.9)" />
@@ -204,6 +208,9 @@ const Navbar = () => {
 
           {/* ── Mobile hamburger ── */}
           <motion.button
+            type="button"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
             className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
             whileHover={{ scale: 1.05 }}

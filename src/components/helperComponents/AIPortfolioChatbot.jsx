@@ -9,9 +9,9 @@ import VoiceModeManager from "../../hooks/VoiceModeManager";
 import SpeechManager from "../../hooks/SpeechManager";
 import { ragService } from "../../services/ragService";
 
-const AIPortfolioChatbot = () => {
+const AIPortfolioChatbot = ({ initialOpen = false }) => {
   // Main state management
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([
     {

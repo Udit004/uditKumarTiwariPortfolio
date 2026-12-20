@@ -3,7 +3,6 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Code2, Bot, Palette, ArrowUpRight, MessageSquare } from "lucide-react";
 import CustomTypeAnimation from "./CustomTypeAnimation";
-import gsap from "gsap";
 
 /* ─────────────────────────────────────────
    Floating stat pill shown below the buttons
@@ -52,171 +51,143 @@ const Home = () => {
   const glowDotsRef = useRef([]);
 
   useEffect(() => {
-    // Entrance animation
-    const ctx = gsap.context(() => {
-      gsap.from(leftRef.current, {
-        x: -60,
-        opacity: 0,
-        duration: 1.1,
-        ease: "power3.out",
-        delay: 0.2,
-      });
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      gsap.from(portraitRef.current, {
-        x: 80,
-        opacity: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        delay: 0.4,
-      });
+    // Skip heavy per-frame JS particle animation on reduced motion or mobile viewports
+    if (prefersReducedMotion || window.innerWidth < 768) return;
 
-      // Floating card entrance
-      [card1Ref, card2Ref, card3Ref].forEach((ref, i) => {
-        gsap.from(ref.current, {
-          opacity: 0,
-          y: 20,
-          duration: 0.8,
-          delay: 0.9 + i * 0.15,
-          ease: "back.out(1.7)",
-        });
-      });
+    const container = portraitRef.current;
+    if (!container) return;
 
-      // Looping float animations
-      gsap.to(card1Ref.current, {
-        y: -14,
-        duration: 2.8,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-      gsap.to(card2Ref.current, {
-        y: 10,
-        duration: 3.2,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: 0.5,
-      });
-      gsap.to(card3Ref.current, {
-        y: -10,
-        duration: 3.6,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: 1,
-      });
+    let rafId;
+    let resizeObserver;
+    let intersectionObserver;
 
-      // Initialize glow dots with true random movement
-      const container = portraitRef.current;
-      if (!container) return;
+    const NUM_DOTS = 18;
+    const dots = [];
 
-      const NUM_DOTS = 18;
-      const dots = [];
-
-      // Portrait ellipse bounds (relative to container)
-      const getPortraitEllipse = () => {
-        const w = container.offsetWidth;
-        const h = container.offsetHeight;
-        // Portrait div: -bottom-10, 115% size, centered
-        const pw = w * 1.15;
-        const ph = h * 1.15;
-        const offsetBottom = h * 0.1; // -bottom-10 approx
-        return {
-          cx: w / 2,
-          cy: h - ph / 2 + offsetBottom,
-          rx: pw * 0.38,  // tighter horizontal radius
-          ry: ph * 0.48,  // tighter vertical radius
-        };
+    // Portrait ellipse bounds (cached via ResizeObserver to avoid per-frame layout thrashing)
+    let w = container.offsetWidth;
+    let h = container.offsetHeight;
+    const getPortraitEllipse = () => {
+      const pw = w * 1.15;
+      const ph = h * 1.15;
+      const offsetBottom = h * 0.1; // -bottom-10 approx
+      return {
+        cx: w / 2,
+        cy: h - ph / 2 + offsetBottom,
+        rx: pw * 0.38,  // tighter horizontal radius
+        ry: ph * 0.48,  // tighter vertical radius
       };
+    };
+    let ellipse = getPortraitEllipse();
 
-      for (let i = 0; i < NUM_DOTS; i++) {
-        const size = 3 + Math.random() * 5;
-        const dotEl = document.createElement("div");
-        dotEl.className = "absolute rounded-full bg-white pointer-events-none";
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        w = container.offsetWidth;
+        h = container.offsetHeight;
+        ellipse = getPortraitEllipse();
+      });
+      resizeObserver.observe(container);
+    }
 
-        // Randomly assign: front (passes in front of image) or back (disappears behind image)
-        const isFront = Math.random() > 0.5;
+    for (let i = 0; i < NUM_DOTS; i++) {
+      const size = 3 + Math.random() * 5;
+      const dotEl = document.createElement("div");
+      dotEl.className = "absolute top-0 left-0 rounded-full bg-white pointer-events-none will-change-transform";
 
-        dotEl.style.cssText = `
-          width: ${size}px;
-          height: ${size}px;
-          box-shadow: 0 0 ${6 + size}px white, 0 0 ${14 + size * 2}px #d946ef, 0 0 ${30 + size * 4}px #9333ea;
-          transform: translate(-50%, -50%);
-          opacity: 1;
-          z-index: ${isFront ? 20 : 5};
-        `;
-        container.appendChild(dotEl);
-        glowDotsRef.current.push(dotEl);
+      // Randomly assign: front (passes in front of image) or back (disappears behind image)
+      const isFront = Math.random() > 0.5;
 
-        const w = container.offsetWidth;
-        const h = container.offsetHeight;
-        // Start at random position within container
-        const startX = Math.random() * w;
-        const startY = Math.random() * h;
-        // Random direction angle
-        const angle = Math.random() * Math.PI * 2;
-        // Random speed (pixels per frame)
-        const speed = 0.4 + Math.random() * 1.2;
+      dotEl.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        box-shadow: 0 0 ${6 + size}px white, 0 0 ${14 + size * 2}px #d946ef, 0 0 ${30 + size * 4}px #9333ea;
+        opacity: 1;
+        z-index: ${isFront ? 20 : 5};
+      `;
+      container.appendChild(dotEl);
+      glowDotsRef.current.push(dotEl);
 
-        dots.push({
-          el: dotEl,
-          x: startX,
-          y: startY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          isFront,
-        });
+      // Start at random position within container
+      const startX = Math.random() * w;
+      const startY = Math.random() * h;
+      // Random direction angle
+      const angle = Math.random() * Math.PI * 2;
+      // Random speed (pixels per frame)
+      const speed = 0.4 + Math.random() * 1.2;
+
+      dots.push({
+        el: dotEl,
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        isFront,
+        wasInside: null,
+      });
+    }
+
+    let isVisible = true;
+    const animateDots = () => {
+      if (!isVisible) {
+        rafId = null;
+        return;
       }
 
-      let rafId;
-      const animateDots = () => {
-        const w = container.offsetWidth;
-        const h = container.offsetHeight;
-        const ellipse = getPortraitEllipse();
+      dots.forEach((dot) => {
+        // Move
+        dot.x += dot.vx;
+        dot.y += dot.vy;
 
-        dots.forEach((dot) => {
-          // Move
-          dot.x += dot.vx;
-          dot.y += dot.vy;
+        // Bounce off container walls
+        if (dot.x < 0) { dot.x = 0; dot.vx = Math.abs(dot.vx); }
+        if (dot.x > w) { dot.x = w; dot.vx = -Math.abs(dot.vx); }
+        if (dot.y < 0) { dot.y = 0; dot.vy = Math.abs(dot.vy); }
+        if (dot.y > h) { dot.y = h; dot.vy = -Math.abs(dot.vy); }
 
-          // Bounce off container walls
-          if (dot.x < 0) { dot.x = 0; dot.vx = Math.abs(dot.vx); }
-          if (dot.x > w) { dot.x = w; dot.vx = -Math.abs(dot.vx); }
-          if (dot.y < 0) { dot.y = 0; dot.vy = Math.abs(dot.vy); }
-          if (dot.y > h) { dot.y = h; dot.vy = -Math.abs(dot.vy); }
+        dot.el.style.transform = `translate3d(${dot.x}px, ${dot.y}px, 0) translate(-50%, -50%)`;
 
-          dot.el.style.left = `${dot.x}px`;
-          dot.el.style.top  = `${dot.y}px`;
-
-          // Check if dot is inside portrait ellipse
+        if (!dot.isFront) {
           const dx = (dot.x - ellipse.cx) / ellipse.rx;
           const dy = (dot.y - ellipse.cy) / ellipse.ry;
           const insidePortrait = dx * dx + dy * dy < 1;
 
-          if (dot.isFront) {
-            // Front dots: always visible, always on top of image
-            dot.el.style.opacity = "1";
-            dot.el.style.zIndex  = "20";
-          } else {
-            // Back dots: hide when inside portrait ellipse (appear to go behind image)
+          if (dot.wasInside !== insidePortrait) {
+            dot.wasInside = insidePortrait;
             dot.el.style.opacity = insidePortrait ? "0" : "1";
-            dot.el.style.zIndex  = insidePortrait ? "3" : "5";
+            dot.el.style.zIndex = insidePortrait ? "3" : "5";
           }
-        });
-
-        rafId = requestAnimationFrame(animateDots);
-      };
+        }
+      });
 
       rafId = requestAnimationFrame(animateDots);
-      return () => {
-        cancelAnimationFrame(rafId);
-        // Cleanup: remove dot elements
-        glowDotsRef.current.forEach((el) => el.remove());
-        glowDotsRef.current = [];
-      };
-    });
+    };
 
-    return () => ctx.revert();
+    if (typeof IntersectionObserver !== "undefined") {
+      intersectionObserver = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !rafId) {
+            rafId = requestAnimationFrame(animateDots);
+          }
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(container);
+    }
+
+    rafId = requestAnimationFrame(animateDots);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
+      if (intersectionObserver) intersectionObserver.disconnect();
+      // Cleanup: remove dot elements
+      glowDotsRef.current.forEach((el) => el.remove());
+      glowDotsRef.current = [];
+    };
   }, []);
 
   return (
@@ -347,7 +318,7 @@ const Home = () => {
               <div className="w-px h-10 bg-white/10 shrink-0" />
               <StatPill
                 icon={({ size, className }) => (
-                  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="currentColor">
+                  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 )}
@@ -358,7 +329,7 @@ const Home = () => {
               <div className="w-px h-10 bg-white/10 shrink-0" />
               <StatPill
                 icon={({ size, className }) => (
-                  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
@@ -409,15 +380,16 @@ const Home = () => {
                   alt="Udit Kumar Tiwari - Full Stack Developer"
                   fill
                   priority
+                  fetchPriority="high"
                   className="object-contain object-bottom"
-                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 480px, 620px"
+                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 420px, 500px"
                 />
               </div>
 
               {/* ── Floating Card 1: Clean Code (top-right) ── */}
               <div
                 ref={card1Ref}
-                className="absolute z-30 top-[6%] right-[1%] sm:-right-[8%] lg:-right-[4%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-top-right"
+                className="absolute z-30 top-[6%] right-[1%] sm:-right-[8%] lg:-right-[4%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-top-right animate-[float-slow_6s_ease-in-out_infinite]"
               >
                 <FloatingCard
                   icon={Code2}
@@ -431,7 +403,7 @@ const Home = () => {
               {/* ── Floating Card 2: AI Integration (mid-right) ── */}
               <div
                 ref={card2Ref}
-                className="absolute z-30 top-[45%] right-[0%] sm:-right-[10%] lg:-right-[6%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-right"
+                className="absolute z-30 top-[45%] right-[0%] sm:-right-[10%] lg:-right-[6%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-right animate-[float-slower_7s_ease-in-out_infinite]"
               >
                 <FloatingCard
                   icon={Bot}
@@ -445,7 +417,7 @@ const Home = () => {
               {/* ── Floating Card 3: Modern Design (bottom-left) ── */}
               <div
                 ref={card3Ref}
-                className="absolute z-30 bottom-[12%] left-[1%] sm:-left-[6%] lg:-left-[2%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-bottom-left"
+                className="absolute z-30 bottom-[12%] left-[1%] sm:-left-[6%] lg:-left-[2%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-bottom-left animate-[float-slow_8s_ease-in-out_infinite]"
               >
                 <FloatingCard
                   icon={Palette}

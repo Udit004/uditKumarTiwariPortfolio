@@ -1,4 +1,3 @@
-"use client"
 import ContactClient from './ContactClient';
 
 // Server-friendly wrapper: owns the section shell, ambient background,
@@ -38,7 +37,7 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-16 sm:py-24 min-h-screen"
+      className="section-perf relative overflow-hidden py-16 sm:py-24 min-h-screen"
     >
       {/* Ambient glow — matches the floating orbs already defined in globals.css */}
       <div className="pointer-events-none absolute inset-0 -z-10">

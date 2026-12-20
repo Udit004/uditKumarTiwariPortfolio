@@ -26,7 +26,7 @@ const ProjectCard = ({ project }) => (
                     <TechBadge key={tech} tech={tech} />
                 ))}
                 {project.technologies.length > 4 && (
-                    <span className="px-3 py-1 text-xs font-medium text-gray-500">
+                    <span className="px-3 py-1 text-xs font-medium text-gray-400">
                         +{project.technologies.length - 4} more
                     </span>
                 )}

@@ -53,13 +53,15 @@ const Page = () => {
   return (
     <>
       <Navbar />
-      <Home />
-      <About />
-      <Skills />
-      <Experience />
-      <Projects />
-      <Certificates />
-      <Contact />
+      <main>
+        <Home />
+        <About />
+        <Skills />
+        <Experience />
+        <Projects />
+        <Certificates />
+        <Contact />
+      </main>
       <ChatbotWrapper />
       <Footer />
     </>

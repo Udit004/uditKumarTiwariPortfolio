@@ -1,9 +1,6 @@
-'use client'
-
 import React from "react";
 import Image from "next/image";
 import AboutClient from "./AboutClient";
-import { useVideoLazyLoad } from "../lib/useVideoLazyLoad";
 import { Code2, Smartphone, Zap, Brain } from "lucide-react";
 
 // ─── Tech stack data (untouched) ───────────────────────────────────────────
@@ -11,49 +8,49 @@ const techStack = [
     { 
       name: "React.js", 
       color: "from-blue-400 to-cyan-500", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+      icon: "/icons/devicons/react-original.svg",
       description: "UI Library" 
     },
     { 
       name: "Next.js", 
       color: "from-gray-200 to-gray-400", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg", 
+      icon: "/icons/devicons/nextjs-original.svg", 
       description: "React Framework" 
     },
     { 
       name: "JavaScript", 
       color: "from-yellow-300 to-yellow-500", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg", 
+      icon: "/icons/devicons/javascript-original.svg", 
       description: "ES6+" 
     },
     { 
       name: "TypeScript", 
       color: "from-blue-500 to-blue-700", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg", 
+      icon: "/icons/devicons/typescript-original.svg", 
       description: "Type Safety" 
     },
     { 
       name: "Tailwind CSS", 
       color: "from-cyan-400 to-blue-500", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg", 
+      icon: "/icons/devicons/tailwindcss-original.svg", 
       description: "Styling" 
     },
     { 
       name: "MongoDB", 
       color: "from-green-400 to-green-600", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg", 
+      icon: "/icons/devicons/mongodb-original.svg", 
       description: "Database" 
     },
     { 
       name: "Node.js", 
       color: "from-green-500 to-lime-600", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg", 
+      icon: "/icons/devicons/nodejs-original.svg", 
       description: "Runtime" 
     },
     { 
       name: "Git", 
       color: "from-orange-400 to-red-500", 
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg", 
+      icon: "/icons/devicons/git-original.svg", 
       description: "Version Control" 
     }
 ];
@@ -92,12 +89,10 @@ const services = [
 
 // ─── Main About Component ───────────────────────────────────────────────────
 const About = () => {
-  const videoRef = useVideoLazyLoad();
-
   return (
     <section
       id="about"
-      className="relative text-white overflow-hidden"
+      className="section-perf relative text-white overflow-hidden"
       style={{
         background: `
           radial-gradient(ellipse 60% 60% at 50% 40%, rgba(88,28,135,0.35) 0%, transparent 65%),
@@ -272,7 +267,7 @@ const About = () => {
                       src="/assets/aboutSection/aboutSection_Image.png"
                       alt="Udit Kumar Tiwari - Full Stack Developer"
                       fill
-                      priority
+                      loading="lazy"
                       sizes="(max-width: 640px) 280px, 320px"
                       className="object-cover object-top grayscale contrast-125"
                     />

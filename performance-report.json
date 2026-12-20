@@ -1,0 +1,112 @@
+{
+  "project": "uditportfolio",
+  "auditDate": "2026-12-20",
+  "framework": "Next.js 16.3.2 (Turbopack)",
+  "reactVersion": "19.1.1",
+  "methodology": {
+    "routeTransfer": "Node HTTP + zlib against production next start",
+    "browserRuntime": "Headless Chrome via CDP (Desktop 1366x768, Mobile 412x915 4x CPU throttling)",
+    "limitations": [
+      "Lighthouse CLI npm/npx install timed out against registry in this environment",
+      "eslint.config.mjs has a pre-existing FlatCompat circular JSON error with eslint-config-next@16"
+    ]
+  },
+  "routes": {
+    "/": {
+      "baseline": {
+        "htmlRawKB": 278.96,
+        "htmlGzipKB": 41.33,
+        "initialJsRawKB": 959.7,
+        "initialJsGzipKB": 310.21,
+        "initialJsBrKB": 269.95,
+        "cssRawKB": 152.12,
+        "cssGzipKB": 21.29,
+        "desktop": {
+          "lcpMs": 544,
+          "fcpMs": 516,
+          "cls": 0.0099,
+          "tbtMs": 334,
+          "requests": 65,
+          "totalTransferredKB": 6307.0,
+          "domNodes": 1612
+        },
+        "mobile4xCpu": {
+          "lcpMs": 1448,
+          "fcpMs": 908,
+          "cls": 0,
+          "tbtMs": 1436,
+          "requests": 50,
+          "totalTransferredKB": 6285.0,
+          "domNodes": 1607
+        }
+      },
+      "after": {
+        "htmlRawKB": 294.31,
+        "htmlGzipKB": 44.47,
+        "initialJsRawKB": 948.8,
+        "initialJsGzipKB": 307.16,
+        "initialJsBrKB": 267.49,
+        "cssRawKB": 152.12,
+        "cssGzipKB": 21.29,
+        "desktop": {
+          "lcpMs": 704,
+          "fcpMs": 676,
+          "cls": 0,
+          "tbtMs": 152,
+          "requests": 52,
+          "totalTransferredKB": 937.7,
+          "thirdPartyKB": 209.5,
+          "domNodes": 1606
+        },
+        "mobile4xCpu": {
+          "lcpMs": 572,
+          "fcpMs": 572,
+          "cls": 0,
+          "tbtMs": 979,
+          "requests": 38,
+          "totalTransferredKB": 892.8,
+          "thirdPartyKB": 208.9,
+          "domNodes": 1602
+        }
+      }
+    },
+    "/blog": {
+      "baseline": {
+        "rendering": "client-side",
+        "htmlRawKB": 20.86,
+        "ssrImages": 0,
+        "initialJsRawKB": 893.66,
+        "initialJsGzipKB": 280.4,
+        "desktopTransferredKB": 510.2
+      },
+      "after": {
+        "rendering": "isr-ssr-60s",
+        "htmlRawKB": 53.94,
+        "ssrImages": 3,
+        "initialJsRawKB": 902.4,
+        "initialJsGzipKB": 283.39,
+        "desktopLcpMs": 664,
+        "desktopTbtMs": 114,
+        "desktopTransferredKB": 872.1
+      }
+    },
+    "/blog/why-i-added-a-blog-page-to-my-website": {
+      "baseline": {
+        "initialJsRawKB": 768.91,
+        "initialJsGzipKB": 242.33,
+        "desktopTransferredKB": 1559.0,
+        "mobileTransferredKB": 1607.4
+      },
+      "after": {
+        "initialJsRawKB": 769.0,
+        "initialJsGzipKB": 241.76,
+        "desktopLcpMs": 364,
+        "desktopTbtMs": 19,
+        "desktopTransferredKB": 879.9,
+        "mobileLcpMs": 844,
+        "mobileTbtMs": 615,
+        "mobileTransferredKB": 878.7
+      }
+    }
+  }
+}

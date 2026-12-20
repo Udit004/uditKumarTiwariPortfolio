@@ -4,6 +4,12 @@ import React, { useState, useEffect, useRef, useCallback, forwardRef } from "rea
 import { motion, AnimatePresence } from "framer-motion";
 import { DotLottieReact, setWasmUrl } from "@lottiefiles/dotlottie-react";
 
+if (typeof window !== "undefined") {
+  try {
+    setWasmUrl("/dotlottie-player.wasm");
+  } catch (e) {}
+}
+
 // Animations mapping - Includes all newly added animations, strictly omitting Point Right (11_MASCOT_POINT_RIGHT)
 export const MARCOS_ANIMATIONS = {
   idle: {
@@ -77,14 +83,14 @@ const Marcos = forwardRef(function Marcos(
   const [activeMode, setActiveMode] = useState("idle"); // 'idle' | 'action'
   const [actionSrc, setActionSrc] = useState(MARCOS_ANIMATIONS.wave.src);
   const [actionLoop, setActionLoop] = useState(true);
-  const [devicePixelRatio, setDevicePixelRatio] = useState(3);
+  const [devicePixelRatio, setDevicePixelRatio] = useState(2);
 
   const actionDotLottieRef = useRef(null);
   const timeoutRef = useRef(null);
   const cycleIndexRef = useRef(0);
   const idleIntervalRef = useRef(null);
 
-  // Configure local wasm URL, determine screen pixel ratio, and pre-warm cache
+  // Configure local wasm URL and cap devicePixelRatio to avoid excessive canvas memory/CPU
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
@@ -92,12 +98,7 @@ const Marcos = forwardRef(function Marcos(
       } catch (e) {}
 
       const dpr = window.devicePixelRatio || 1;
-      setDevicePixelRatio(Math.max(dpr * 1.5, 2.5));
-
-      // Pre-warm all animations into browser cache so transitions are instantaneous
-      Object.values(MARCOS_ANIMATIONS).forEach((anim) => {
-        fetch(anim.src, { cache: "force-cache" }).catch(() => {});
-      });
+      setDevicePixelRatio(Math.min(dpr, 2));
     }
   }, []);
 
@@ -160,6 +161,9 @@ const Marcos = forwardRef(function Marcos(
   // INCREASED FREQUENCY: Idle gesture loop every 6.5 seconds with prominent pointLeft prioritization
   useEffect(() => {
     if (forcedAnimation || isHovered) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     // Pattern deliberately repeats pointLeft frequently so visitors are regularly guided toward site content
     const gestures = ["pointLeft", "lookLeft", "pointLeft", "lookUp", "pointLeft", "wink"];

@@ -5,134 +5,134 @@ const Skills = () => {
   // Static skills data - no state needed
   const skillsData = {
     "Frontend Development": {
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+      icon: "/icons/devicons/react-original.svg",
       color: "from-purple-500 to-blue-500",
       skills: [
         { 
           name: "HTML5", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg", 
+          icon: "/icons/devicons/html5-original.svg", 
           description: "Semantic markup" 
         },
         { 
           name: "CSS3", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg", 
+          icon: "/icons/devicons/css3-original.svg", 
           description: "Advanced styling" 
         },
         { 
           name: "JavaScript", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg", 
+          icon: "/icons/devicons/javascript-original.svg", 
           description: "ES6+ features" 
         },
         { 
           name: "React", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg", 
+          icon: "/icons/devicons/react-original.svg", 
           description: "Component-based" 
         },
         { 
           name: "TanStack Query", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg", 
+          icon: "/icons/devicons/graphql-plain.svg", 
           description: "Server state management" 
         },
         { 
           name: "Zustand", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redux/redux-original.svg", 
+          icon: "/icons/devicons/redux-original.svg", 
           description: "State management" 
         },
         { 
           name: "Axios", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg", 
+          icon: "/icons/devicons/nodejs-original.svg", 
           description: "HTTP client" 
         },
         { 
           name: "TypeScript", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg", 
+          icon: "/icons/devicons/typescript-original.svg", 
           description: "Type safety" 
         },
         { 
           name: "Tailwind CSS", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg", 
+          icon: "/icons/devicons/tailwindcss-original.svg", 
           description: "Utility-first" 
         },
         { 
           name: "Next.js", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg", 
+          icon: "/icons/devicons/nextjs-original.svg", 
           description: "React framework" 
         }
       ]
     },
     "Backend & Databases": {
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+      icon: "/icons/devicons/nodejs-original.svg",
       color: "from-emerald-500 to-teal-500",
       skills: [
         { 
           name: "Node.js", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg", 
+          icon: "/icons/devicons/nodejs-original.svg", 
           description: "JavaScript runtime" 
         },
         { 
           name: "Express", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg", 
+          icon: "/icons/devicons/express-original.svg", 
           description: "Web framework" 
         },
         { 
           name: "MongoDB", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg", 
+          icon: "/icons/devicons/mongodb-original.svg", 
           description: "NoSQL database" 
         },
         { 
           name: "MySQL", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg", 
+          icon: "/icons/devicons/mysql-original.svg", 
           description: "Relational DB" 
         },
         { 
           name: "Firebase", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg", 
+          icon: "/icons/devicons/firebase-plain.svg", 
           description: "Backend service" 
         },
         { 
           name: "PostgreSQL", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg", 
+          icon: "/icons/devicons/postgresql-original.svg", 
           description: "SQL database" 
         },
         { 
           name: "FastAPI", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg", 
+          icon: "/icons/devicons/python-original.svg", 
           description: "Modern Python API" 
         },
         { 
           name: "Flask", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg", 
+          icon: "/icons/devicons/python-original.svg", 
           description: "Python web framework" 
         }
       ]
     },
     "Cloud & DevOps": {
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
+      icon: "/icons/devicons/docker-original.svg",
       color: "from-rose-500 to-pink-500",
       skills: [
         { 
           name: "Vercel", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg", 
+          icon: "/icons/devicons/vercel-original.svg", 
           description: "Deployment" 
         },
         { 
           name: "Docker", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg", 
+          icon: "/icons/devicons/docker-original.svg", 
           description: "Containerization" 
         },
         { 
           name: "Git", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg", 
+          icon: "/icons/devicons/git-original.svg", 
           description: "Version control" 
         },
         { 
           name: "GitHub", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg", 
+          icon: "/icons/devicons/github-original.svg", 
           description: "Code hosting" 
         },
         { 
           name: "GitHub Actions", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg", 
+          icon: "/icons/devicons/github-original.svg", 
           description: "CI/CD automation" 
         },
         { 
@@ -142,53 +142,53 @@ const Skills = () => {
         },
         { 
           name: "Render", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/heroku/heroku-original.svg", 
+          icon: "/icons/devicons/heroku-original.svg", 
           description: "Cloud platform" 
         },
         { 
           name: "Docker Compose", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg", 
+          icon: "/icons/devicons/docker-original.svg", 
           description: "Multi-container" 
         },
         { 
           name: "Kubernetes", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg", 
+          icon: "/icons/devicons/kubernetes-plain.svg", 
           description: "Orchestration" 
         }
       ]
     },
     "Programming Languages": {
-      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
+      icon: "/icons/devicons/python-original.svg",
       color: "from-amber-500 to-orange-500",
       skills: [
         { 
           name: "JavaScript", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg", 
+          icon: "/icons/devicons/javascript-original.svg", 
           description: "Dynamic language" 
         },
         { 
           name: "TypeScript", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg", 
+          icon: "/icons/devicons/typescript-original.svg", 
           description: "Type safety" 
         },
         { 
           name: "Python", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg", 
+          icon: "/icons/devicons/python-original.svg", 
           description: "Versatile" 
         },
         { 
           name: "C", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg", 
+          icon: "/icons/devicons/c-original.svg", 
           description: "System programming" 
         },
         { 
           name: "C++", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg", 
+          icon: "/icons/devicons/cplusplus-original.svg", 
           description: "OOP language" 
         },
         { 
           name: "Java", 
-          icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg", 
+          icon: "/icons/devicons/java-original.svg", 
           description: "Enterprise" 
         }
       ]
@@ -198,7 +198,7 @@ const Skills = () => {
   return (
     <section
       id="skills"
-      className="relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
+      className="section-perf relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
     >
       {/* Background Video - Same as About - COMMENTED OUT
       <div className="absolute inset-0">

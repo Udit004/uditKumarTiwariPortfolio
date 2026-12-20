@@ -172,17 +172,14 @@ const CertificatesClient = ({ certificates }) => {
                             initial={{
                               opacity: 0,
                               scale: 0.97,
-                              filter: "blur(6px)",
                             }}
                             animate={{
                               opacity: 1,
                               scale: 1,
-                              filter: "blur(0px)",
                             }}
                             exit={{
                               opacity: 0,
                               scale: 1.02,
-                              filter: "blur(6px)",
                             }}
                             transition={{ duration: 0.35, ease: "easeOut" }}
                             className="relative w-full h-full"
@@ -218,10 +215,10 @@ const CertificatesClient = ({ certificates }) => {
                           type="button"
                           onClick={() => scrollToCertificate(idx)}
                           aria-label={`Show ${cert.title}`}
-                          className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                          className={`h-1.5 w-6 rounded-full origin-center transition-transform transition-colors duration-300 cursor-pointer ${
                             idx === activeIndex
-                              ? "w-6 bg-purple-400"
-                              : "w-1.5 bg-white/30 hover:bg-white/55"
+                              ? "scale-x-100 bg-purple-400"
+                              : "scale-x-25 bg-white/30 hover:bg-white/55"
                           }`}
                         />
                       ))}
@@ -233,9 +230,9 @@ const CertificatesClient = ({ certificates }) => {
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeCert.id}
-                        initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
-                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                        exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -12 }}
                         transition={{ duration: 0.3, ease: "easeOut" }}
                         className="flex flex-col"
                       >

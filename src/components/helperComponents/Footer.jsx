@@ -92,10 +92,10 @@ export function Footer() {
         <div className="mx-auto max-w-7xl grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Column 1 — Quick Links */}
           <div>
-            <h4 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+            <h3 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
               <span className="h-px w-5 bg-purple-500/60" />
               Navigate
-            </h4>
+            </h3>
             <ul className="space-y-1">
               {quickLinks.map((link) => (
                 <li key={link.label}>
@@ -115,10 +115,10 @@ export function Footer() {
 
           {/* Column 2 — Connect */}
           <div>
-            <h4 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+            <h3 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
               <span className="h-px w-5 bg-purple-500/60" />
               Connect
-            </h4>
+            </h3>
             <ul className="space-y-3">
               {socialLinks.map(({ label, href, icon: Icon, description }) => (
                 <li key={label}>
@@ -136,7 +136,7 @@ export function Footer() {
                         {label}
                         <ArrowUpRight className="h-3 w-3 opacity-0 -translate-y-0.5 translate-x-0.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0" />
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                      <p className="mt-0.5 truncate text-xs text-slate-400">
                         {description}
                       </p>
                     </div>
@@ -148,10 +148,10 @@ export function Footer() {
 
           {/* Column 3 — Location + CTA */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <h4 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+            <h3 className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
               <span className="h-px w-5 bg-purple-500/60" />
               Location
-            </h4>
+            </h3>
 
             {/* Location card */}
             <div className="mb-6 flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.03] p-4">

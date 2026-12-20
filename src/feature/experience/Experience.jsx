@@ -10,7 +10,7 @@ const Experience = () => {
   return (
     <section 
       id="experience" 
-      className="relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
+      className="section-perf relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
     >
       {/* Background Video - COMMENTED OUT
       <div className="absolute inset-0">

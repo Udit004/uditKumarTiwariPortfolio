@@ -60,7 +60,7 @@ const SocialGrid = memo(({ contactIcons }) => (
           <p className="hidden sm:block text-sm font-semibold text-white leading-tight">
             {item.label}
           </p>
-          <p className="hidden sm:block text-xs text-gray-500">
+          <p className="hidden sm:block text-xs text-gray-400">
             {item.subtitle}
           </p>
         </a>
@@ -273,7 +273,7 @@ const ContactClient = ({ contactIcons }) => {
               )}
             </button>
 
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-500">
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-400">
               <Lock className="h-3.5 w-3.5" />
               Your information is safe with me. I respect your{" "}
               <a href="#" className="text-blue-400 hover:underline">

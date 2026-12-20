@@ -78,6 +78,7 @@ const ChatWindow = ({
             {/* Voice Mode Toggle Button */}
             <button
               onClick={toggleVoiceMode}
+              aria-label="Disable voice mode"
               className="text-white bg-green-500/80 hover:bg-green-600 p-1 rounded transition-colors"
               title="Disable voice mode"
             >
@@ -98,6 +99,7 @@ const ChatWindow = ({
             {/* Speech Toggle Button */}
             <button
               onClick={() => setSpeechEnabled(!speechEnabled)}
+              aria-label={speechEnabled ? "Disable auto-speech" : "Enable auto-speech"}
               className={`p-1 rounded transition-colors ${
                 speechEnabled
                   ? "text-white bg-white/20"
@@ -109,12 +111,14 @@ const ChatWindow = ({
             </button>
             <button
               onClick={() => setIsMinimized(!isMinimized)}
+              aria-label={isMinimized ? "Expand chat" : "Minimize chat"}
               className="text-white/80 hover:text-white p-1 rounded transition-colors"
             >
               <Minimize2 className="w-4 h-4" />
             </button>
             <button
               onClick={() => setIsOpen(false)}
+              aria-label="Close chat"
               className="text-white/80 hover:text-white p-1 rounded transition-colors"
             >
               <X className="w-4 h-4" />
@@ -574,6 +578,7 @@ const ChatWindow = ({
                 <motion.button
                   onClick={handleSendMessage}
                   disabled={!inputMessage.trim() || isTyping}
+                  aria-label="Send message"
                   className="p-2 bg-gradient-to-r from-purple-500 to-blue-600 text-white rounded-lg hover:from-purple-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}

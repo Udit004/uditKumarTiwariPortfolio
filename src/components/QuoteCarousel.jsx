@@ -66,12 +66,12 @@ const QuoteCarousel = () => {
           <Sparkles size={13} />
           Daily Inspiration
         </span>
-        <h4 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">
+        <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">
           Words That{" "}
           <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-300 bg-clip-text text-transparent">
             Drive Craft
           </span>
-        </h4>
+        </h3>
       </div>
 
       {/* Glass Quote Card */}
@@ -137,10 +137,10 @@ const QuoteCarousel = () => {
                 type="button"
                 onClick={() => setQuoteIndex(idx)}
                 aria-label={`Go to quote ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                className={`h-1.5 w-6 rounded-full origin-center transition-transform transition-colors duration-300 cursor-pointer ${
                   idx === quoteIndex
-                    ? "w-6 bg-gradient-to-r from-purple-400 to-cyan-400"
-                    : "w-1.5 bg-white/20 hover:bg-white/40"
+                    ? "scale-x-100 bg-gradient-to-r from-purple-400 to-cyan-400"
+                    : "scale-x-25 bg-white/20 hover:bg-white/40"
                 }`}
               />
             ))}
