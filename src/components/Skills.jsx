@@ -1,4 +1,5 @@
 import SkillsClient from './SkillsClient';
+import SectionHeader from './projectSection/SectionHeader';
 
 // Server Component - No animations, just data
 const Skills = () => {
@@ -198,7 +199,7 @@ const Skills = () => {
   return (
     <section
       id="skills"
-      className="section-perf relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
+      className="section-perf section-cosmic-bg relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
     >
       {/* Background Video - Same as About - COMMENTED OUT
       <div className="absolute inset-0">
@@ -218,16 +219,13 @@ const Skills = () => {
 
       <div className="relative z-10 max-w-7xl w-full mx-auto">
         <div className="p-6 sm:p-8 md:p-12">
-          {/* Static Header */}
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent mb-6">
-              Technical Arsenal
-            </h2>
-            <div className="w-24 sm:w-32 h-1.5 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 mx-auto rounded-full mb-8" />
-            <p className="text-base sm:text-xl text-gray-200 max-w-3xl mx-auto leading-relaxed">
-              Crafting exceptional digital experiences with cutting-edge technologies and creative innovation
-            </p>
-          </div>
+          {/* Header */}
+          <SectionHeader
+            eyebrow="SKILLS & TOOLS"
+            title="Technical"
+            highlight="Arsenal"
+            subtitle="Crafting exceptional digital experiences with cutting-edge technologies and creative innovation"
+          />
 
           {/* Client Component for interactive parts */}
           <SkillsClient skillsData={skillsData} />

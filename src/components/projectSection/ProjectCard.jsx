@@ -4,7 +4,7 @@ import { ExternalLink, Github, Download } from "lucide-react";
 import TechBadge from "./TechBadge";
 
 const ProjectCard = ({ project }) => (
-    <div className="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-md hover:border-white/25 hover:-translate-y-1 transition-all duration-300">
+    <div className="ios-glass-card group rounded-2xl overflow-hidden hover:-translate-y-1">
         <div className="relative aspect-video overflow-hidden">
             <Image
                 src={project.image}
@@ -37,7 +37,7 @@ const ProjectCard = ({ project }) => (
                         href={project.liveLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-blue-600 text-white text-sm font-medium hover:opacity-90 transition"
+                        className="ios-glass-btn-primary flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-sm font-medium"
                     >
                         <ExternalLink size={14} /> Live Demo
                     </a>
@@ -47,7 +47,7 @@ const ProjectCard = ({ project }) => (
                         href={project.downloadLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-medium hover:opacity-90 transition"
+                        className="ios-glass-btn flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/30 border-emerald-300/30 text-white text-sm font-medium"
                     >
                         <Download size={14} /> Download
                     </a>
@@ -57,7 +57,7 @@ const ProjectCard = ({ project }) => (
                         href={project.githubLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/15 text-gray-300 text-sm font-medium hover:bg-white/10 transition"
+                        className="ios-glass-btn flex-1 justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-gray-200 text-sm font-medium"
                     >
                         <Github size={14} /> View Code
                     </a>

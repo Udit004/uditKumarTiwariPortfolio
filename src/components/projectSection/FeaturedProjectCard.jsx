@@ -4,7 +4,7 @@ import { ExternalLink, Github, Zap } from "lucide-react";
 import TechBadge from "./TechBadge";
 
 const FeaturedProjectCard = ({ project }) => (
-  <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-md mb-8">
+  <div className="ios-glass-card relative rounded-3xl overflow-hidden mb-8">
     <div className="grid lg:grid-cols-2 gap-0">
       <div className="p-8 sm:p-10 flex flex-col justify-center">
         <span className="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-xs font-semibold mb-6 border border-purple-500/30">
@@ -25,7 +25,7 @@ const FeaturedProjectCard = ({ project }) => (
               href={project.liveLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-blue-600 text-white font-medium hover:opacity-90 transition"
+              className="ios-glass-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-medium"
             >
               <ExternalLink size={16} /> Live Demo
             </a>
@@ -35,7 +35,7 @@ const FeaturedProjectCard = ({ project }) => (
               href={project.githubLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/15 text-gray-200 font-medium hover:bg-white/10 transition"
+              className="ios-glass-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-gray-100 font-medium"
             >
               <Github size={16} /> View Code
             </a>

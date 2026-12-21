@@ -4,6 +4,8 @@ import Navbar from '../components/helperComponents/Navbar'
 import Home from '../components/Home'
 import LazySection from '../components/helperComponents/LazySection'
 
+export const revalidate = 3600
+
 const About = dynamic(() => import('../components/About'), {
   loading: () => null,
   ssr: true

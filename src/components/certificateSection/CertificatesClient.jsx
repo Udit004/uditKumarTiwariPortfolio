@@ -98,7 +98,7 @@ const CertificatesClient = ({ certificates }) => {
         <div className="container mx-auto max-w-6xl w-full">
           {/* Compact Section Header */}
           <div className="text-center mb-6 sm:mb-8">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium mb-3">
+            <span className="ios-glass-pill inline-flex items-center gap-2 px-3.5 py-1 text-purple-200 text-xs font-medium mb-3">
               <Sparkles size={13} />
               CREDENTIALS
             </span>
@@ -166,7 +166,7 @@ const CertificatesClient = ({ certificates }) => {
                         type="button"
                         onClick={() => setIsFullscreen(true)}
                         aria-label="Expand certificate image"
-                        className="absolute top-0 right-0 z-20 p-2 rounded-lg border border-white/15 bg-slate-900/80 text-gray-300 hover:text-white hover:border-purple-400/50 hover:bg-slate-800/90 transition cursor-pointer"
+                        className="ios-glass-btn absolute top-0 right-0 z-20 p-2 rounded-xl text-gray-200 hover:text-white cursor-pointer"
                       >
                         <Maximize2 size={15} />
                       </button>
@@ -176,7 +176,7 @@ const CertificatesClient = ({ certificates }) => {
                         type="button"
                         onClick={() => scrollToCertificate(activeIndex - 1)}
                         aria-label="Previous certificate"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full border border-white/15 bg-slate-900/80 backdrop-blur-md flex items-center justify-center text-gray-300 hover:text-white hover:border-purple-400/50 hover:bg-purple-500/20 transition cursor-pointer"
+                        className="ios-glass-btn absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center text-gray-200 hover:text-white cursor-pointer"
                       >
                         <ChevronLeft size={18} />
                       </button>
@@ -218,7 +218,7 @@ const CertificatesClient = ({ certificates }) => {
                         type="button"
                         onClick={() => scrollToCertificate(activeIndex + 1)}
                         aria-label="Next certificate"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full border border-white/15 bg-slate-900/80 backdrop-blur-md flex items-center justify-center text-gray-300 hover:text-white hover:border-purple-400/50 hover:bg-purple-500/20 transition cursor-pointer"
+                        className="ios-glass-btn absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center text-gray-200 hover:text-white cursor-pointer"
                       >
                         <ChevronRight size={18} />
                       </button>
@@ -294,7 +294,7 @@ const CertificatesClient = ({ certificates }) => {
                           href={activeCert.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-purple-400/45 bg-purple-500/15 text-white text-sm font-semibold hover:bg-purple-500/25 hover:border-purple-300/70 transition shadow-[0_0_25px_rgba(168,85,247,0.18)]"
+                          className="ios-glass-btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-white text-sm font-semibold"
                         >
                           View Credential
                           <ArrowUpRight size={16} />
@@ -323,7 +323,7 @@ const CertificatesClient = ({ certificates }) => {
               type="button"
               onClick={() => setIsFullscreen(false)}
               aria-label="Close fullscreen"
-              className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+              className="ios-glass-btn absolute top-5 right-5 p-2.5 rounded-full text-white cursor-pointer"
             >
               <X size={20} />
             </button>

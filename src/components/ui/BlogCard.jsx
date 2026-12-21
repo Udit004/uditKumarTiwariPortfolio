@@ -21,7 +21,7 @@ export function BlogCard({ post, featured = false }) {
 
   return (
     <Card 
-      className={`group overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.02] bg-slate-800/30 border-slate-700/50 backdrop-blur-sm ${
+      className={`group overflow-hidden transition-all duration-300 hover:scale-[1.02] ${
         featured ? 'md:col-span-2 lg:col-span-2' : ''
       }`}
     >

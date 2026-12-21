@@ -50,7 +50,7 @@ const SocialGrid = memo(({ contactIcons }) => (
           rel="noopener noreferrer"
           aria-label={item.label}
           title={item.label}
-          className="group flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-xl sm:rounded-2xl border border-white/10 bg-white/[0.02] p-3 sm:p-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.05] active:scale-95"
+          className="ios-glass-card group flex flex-col items-center justify-center gap-1 sm:gap-2 rounded-2xl p-3 sm:p-5 text-center hover:-translate-y-1 active:scale-95"
         >
           <div
             className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br ${item.gradient} shadow-md transition-transform duration-300 group-hover:scale-110`}
@@ -257,7 +257,7 @@ const ContactClient = ({ contactIcons }) => {
             <button
               type="submit"
               disabled={status.loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 py-3.5 sm:py-4 font-semibold text-white shadow-lg shadow-purple-500/20 transition-all duration-300 hover:scale-[1.01] hover:from-purple-500 hover:to-blue-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className="ios-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 sm:py-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               {status.loading ? (
                 <>

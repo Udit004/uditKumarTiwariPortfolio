@@ -21,10 +21,10 @@ const ProjectsClient = ({ projects, categories }) => {
           <button
             key={category}
             onClick={() => setFilter(category)}
-            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border cursor-pointer ${
+            className={`px-5 py-2.5 rounded-full text-sm font-medium cursor-pointer ${
               filter === category
-                ? "bg-gradient-to-r from-purple-500 to-blue-600 text-white border-transparent shadow-lg shadow-purple-500/20"
-                : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:border-white/20"
+                ? "ios-glass-btn-primary text-white"
+                : "ios-glass-btn text-gray-200"
             }`}
           >
             {category}

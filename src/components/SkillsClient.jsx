@@ -9,7 +9,7 @@ const SkillCard = memo(({ skill, categoryColor }) => {
     <div
       className="group relative cursor-pointer"
     >
-      <div className="relative backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-6 shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 hover:border-white/30 hover:bg-white/10">
+      <div className="ios-glass-card relative rounded-2xl p-4 sm:p-6">
         
         {/* Glow effect on hover */}
         <div className={`absolute -inset-0.5 bg-gradient-to-r ${categoryColor} rounded-2xl blur opacity-0 group-hover:opacity-30 transition duration-500`} />

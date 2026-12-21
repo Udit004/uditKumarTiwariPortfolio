@@ -23,9 +23,7 @@ const StatPill = ({ icon: Icon, value, label, color }) => (
 ───────────────────────────────────────── */
 const FloatingCard = ({ icon: Icon, title, subtitle, className, iconBg }) => (
   <div
-    className={`flex items-center gap-3 px-4 py-3 rounded-2xl
-      border border-purple-500/25 bg-slate-950/85 md:bg-black/50 md:backdrop-blur-md
-      shadow-[0_10px_40px_rgba(0,0,0,0.4),0_0_25px_rgba(168,85,247,0.08)]
+    className={`ios-glass-card flex items-center gap-3 px-4 py-3 rounded-2xl
       max-w-[210px]
       ${className}`}
   >
@@ -252,7 +250,7 @@ const Home = () => {
           <div ref={leftRef} className="flex flex-col items-start">
 
             {/* Availability Badge */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 text-sm font-medium mb-6">
+            <div className="ios-glass-pill inline-flex items-center gap-2.5 px-4 py-2 text-purple-200 text-sm font-medium mb-6">
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               Available for Opportunities
             </div>
@@ -289,21 +287,18 @@ const Home = () => {
             <div className="flex flex-col sm:flex-row w-full sm:w-auto items-center gap-4 mb-10">
               <a
                 href="#projects"
-                className="w-full sm:w-auto group relative flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-white font-semibold text-sm overflow-hidden shadow-lg transition-all duration-300 hover:shadow-purple-500/40 active:scale-95"
-                style={{ background: "linear-gradient(135deg, #9333ea, #ec4899)" }}
+                className="ios-glass-btn-primary w-full sm:w-auto group relative flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm overflow-hidden"
               >
                 <span className="relative z-10">View My Work</span>
                 <ArrowUpRight size={16} className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </a>
 
               <a
                 href="#contact"
-                className="w-full sm:w-auto group flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-white font-semibold text-sm border border-purple-500/50 bg-white/5 backdrop-blur-sm hover:border-purple-400 hover:bg-white/10 transition-all duration-300 active:scale-95 shadow-lg"
+                className="ios-glass-btn w-full sm:w-auto group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm"
               >
                 <span className="relative z-10">Get In Touch</span>
                 <MessageSquare size={16} className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </a>
             </div>
 

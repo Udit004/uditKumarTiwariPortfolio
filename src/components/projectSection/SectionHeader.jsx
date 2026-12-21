@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 // Use this same component for About/Skills/Contact section headers.
 const SectionHeader = ({ eyebrow, title, highlight, subtitle }) => (
   <div className="text-center mb-12 md:mb-16">
-    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs sm:text-sm font-medium mb-6">
+    <span className="ios-glass-pill inline-flex items-center gap-2 px-4 py-1.5 text-purple-200 text-xs sm:text-sm font-medium mb-6">
       <Sparkles size={14} />
       {eyebrow}
     </span>

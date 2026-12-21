@@ -81,7 +81,7 @@ const Navbar = () => {
       <nav
         className={`fixed w-full top-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-slate-950/85 md:backdrop-blur-xl border-b border-white/5 shadow-xl shadow-black/50"
+            ? "bg-slate-950/65 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/15 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08),0_12px_36px_rgba(0,0,0,0.5)]"
             : "bg-transparent"
         }`}
       >
@@ -162,7 +162,7 @@ const Navbar = () => {
 
           {/* ── Right status badge (desktop) ── */}
           <div className="hidden md:flex items-center">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+            <div className="ios-glass-pill flex items-center gap-2 px-3 py-1.5">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <circle cx="9" cy="5" r="2.5" stroke="rgba(168,85,247,0.8)" strokeWidth="1.5" />
                 <line x1="9" y1="7.5" x2="9" y2="14" stroke="rgba(168,85,247,0.5)" strokeWidth="1.2" strokeLinecap="round" />
@@ -178,7 +178,7 @@ const Navbar = () => {
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-200 active:scale-95 cursor-pointer"
+            className="md:hidden ios-glass-btn p-2 rounded-xl text-gray-200 hover:text-white cursor-pointer"
           >
             {isOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -195,7 +195,7 @@ const Navbar = () => {
           />
 
           {/* Drawer */}
-          <div className="fixed top-20 right-4 w-64 z-50 md:hidden rounded-2xl border border-white/10 bg-slate-950/95 shadow-2xl overflow-hidden">
+          <div className="fixed top-20 right-4 w-64 z-50 md:hidden ios-glass-card rounded-2xl overflow-hidden">
             {/* Header strip */}
             <div className="px-5 py-3 border-b border-white/5 bg-gradient-to-r from-purple-600/20 to-transparent">
               <span className="text-white text-sm font-semibold tracking-wide">Navigation</span>

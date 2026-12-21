@@ -26,7 +26,7 @@ AboutClient = ({ techStack = null, achievements = null }) => {
             {achievements.map((achievement, index) => (
               <div
                 key={index}
-                className="p-4 bg-gradient-to-br from-white/5 to-white/10 rounded-xl border border-white/10 text-center hover:bg-white/15 transition-all duration-300 cursor-pointer"
+                className="ios-glass-card p-4 rounded-2xl text-center cursor-pointer"
               >
                 <div className="text-2xl mb-2">{achievement.icon}</div>
                 <div className="text-sm font-medium text-gray-300">{achievement.text}</div>

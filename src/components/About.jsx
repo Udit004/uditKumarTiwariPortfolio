@@ -1,6 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import AboutClient from "./AboutClient";
+import PlaylistClient from "./playlist/PlaylistClient";
+import { getYouTubePlaylist } from "@/lib/youtubePlaylist";
 import { Code2, Smartphone, Zap, Brain } from "lucide-react";
 
 // ─── Tech stack data (untouched) ───────────────────────────────────────────
@@ -88,19 +90,13 @@ const services = [
 ];
 
 // ─── Main About Component ───────────────────────────────────────────────────
-const About = () => {
+const About = async () => {
+  const playlist = await getYouTubePlaylist();
+
   return (
     <section
       id="about"
-      className="section-perf relative text-white overflow-hidden"
-      style={{
-        background: `
-          radial-gradient(ellipse 60% 60% at 50% 40%, rgba(88,28,135,0.35) 0%, transparent 65%),
-          radial-gradient(ellipse 40% 50% at 20% 60%, rgba(126,34,206,0.15) 0%, transparent 60%),
-          radial-gradient(ellipse 35% 40% at 80% 70%, rgba(59,130,246,0.10) 0%, transparent 55%),
-          #05020d
-        `,
-      }}
+      className="section-perf section-cosmic-bg relative text-white overflow-hidden"
     >
       {/* ── Perspective grid floor (same style as Hero) ── */}
       <div
@@ -280,14 +276,7 @@ const About = () => {
 
               {/* ── Detached floating quote card (bottom-right, overlapping) ── */}
               <div
-                className="absolute -bottom-10 -right-6 sm:-right-8 lg:-right-6 xl:-right-10 w-40 sm:w-48 lg:w-44 xl:w-52 rounded-2xl p-4 sm:p-5 z-20"
-                style={{
-                  background: "rgba(10,4,20,0.75)",
-                  border: "1px solid rgba(168,85,247,0.25)",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                  boxShadow: "0 20px 45px rgba(0,0,0,0.55)",
-                }}
+                className="ios-glass-card absolute -bottom-10 -right-6 sm:-right-8 lg:-right-6 xl:-right-10 w-40 sm:w-48 lg:w-44 xl:w-52 rounded-2xl p-4 sm:p-5 z-20"
               >
                 {/* Quote mark */}
                 <div
@@ -346,6 +335,11 @@ const About = () => {
 
         {/* ════════ TECH STACK (untouched) ════════ */}
         <AboutClient techStack={techStack} />
+
+        {/* ════════ ON ROTATION (Embedded YT Music RSS Widget) ════════ */}
+        <div className="mt-16 md:mt-20">
+          <PlaylistClient playlist={playlist} embedded />
+        </div>
 
       </div>
     </section>

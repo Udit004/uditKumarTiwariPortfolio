@@ -77,7 +77,7 @@ const QuoteCarousel = () => {
       <div
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        className="group relative max-w-4xl mx-auto rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-8 sm:p-10 md:p-12 shadow-2xl shadow-black/40 overflow-hidden transition-colors duration-300 hover:border-purple-500/30"
+        className="ios-glass-card group relative max-w-4xl mx-auto rounded-3xl p-8 sm:p-10 md:p-12 overflow-hidden"
       >
         {/* Ambient corner glows */}
         <div className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-purple-600/15 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-70" />
@@ -118,7 +118,7 @@ const QuoteCarousel = () => {
             type="button"
             onClick={prevQuote}
             aria-label="Previous quote"
-            className="p-2 rounded-xl border border-white/10 bg-white/[0.03] text-gray-400 hover:text-white hover:border-purple-500/40 hover:bg-white/[0.08] transition cursor-pointer"
+            className="ios-glass-btn p-2 rounded-xl text-gray-300 hover:text-white cursor-pointer"
           >
             <ChevronLeft size={16} />
           </button>
@@ -143,7 +143,7 @@ const QuoteCarousel = () => {
             type="button"
             onClick={nextQuote}
             aria-label="Next quote"
-            className="p-2 rounded-xl border border-white/10 bg-white/[0.03] text-gray-400 hover:text-white hover:border-purple-500/40 hover:bg-white/[0.08] transition cursor-pointer"
+            className="ios-glass-btn p-2 rounded-xl text-gray-300 hover:text-white cursor-pointer"
           >
             <ChevronRight size={16} />
           </button>

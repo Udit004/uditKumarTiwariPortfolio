@@ -3,6 +3,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { experienceData } from "./experienceData";
 import { Briefcase, Calendar, Award } from "lucide-react";
+import SectionHeader from "../../components/projectSection/SectionHeader";
 
 const Experience = () => {
   const experiences = experienceData;
@@ -10,7 +11,7 @@ const Experience = () => {
   return (
     <section 
       id="experience" 
-      className="section-perf relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
+      className="section-perf section-cosmic-bg relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
     >
       {/* Background Video - COMMENTED OUT
       <div className="absolute inset-0">
@@ -32,21 +33,12 @@ const Experience = () => {
       <div className="relative z-10 max-w-7xl w-full mx-auto">
         <div className="p-6 sm:p-8 md:p-12">
           {/* Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent mb-6">
-              Experience
-            </h2>
-            <div className="w-24 sm:w-32 h-1.5 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 mx-auto rounded-full mb-4" />
-            <p className="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto">
-              My journey in web development and continuous growth
-            </p>
-          </motion.div>
+          <SectionHeader
+            eyebrow="CAREER"
+            title="My"
+            highlight="Experience"
+            subtitle="My journey in web development and continuous growth"
+          />
 
           {/* Experience Timeline */}
           <div className="relative max-w-5xl mx-auto">
@@ -71,7 +63,7 @@ const Experience = () => {
                   </div>
 
                   {/* Experience Card */}
-                  <div className="md:ml-24 group relative overflow-hidden rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/20 hover:border-white/30 hover:bg-white/10">
+                  <div className="md:ml-24 ios-glass-card group relative overflow-hidden rounded-2xl hover:-translate-y-1">
                     {/* Gradient glow on hover */}
                     <div className={`absolute -inset-0.5 bg-gradient-to-r ${exp.color} rounded-2xl blur opacity-0 group-hover:opacity-30 transition duration-500`} />
                     

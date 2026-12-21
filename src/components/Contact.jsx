@@ -37,7 +37,7 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="section-perf relative overflow-hidden py-16 sm:py-24 min-h-screen"
+      className="section-perf section-cosmic-bg relative overflow-hidden py-16 sm:py-24 min-h-screen"
     >
       {/* Ambient glow — matches the floating orbs already defined in globals.css */}
       <div className="pointer-events-none absolute inset-0 -z-10">
