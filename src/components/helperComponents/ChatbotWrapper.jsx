@@ -40,37 +40,49 @@ const ChatbotWrapper = () => {
     if (!shouldLoad) setShouldLoad(true);
   };
 
-  // Load Marcos automatically after the full app has loaded and the main thread is idle
+  // Load Marcos automatically after the full app settles (post-TTI) or on first interaction
   useEffect(() => {
     if (shouldLoad || typeof window === "undefined") return;
 
     let idleId = null;
-    let fallbackTimer = null;
+    let delayTimer = null;
 
-    const scheduleIdleLoad = () => {
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(
-          () => setShouldLoad(true),
-          { timeout: 3000 }
-        );
-      } else {
-        fallbackTimer = window.setTimeout(() => setShouldLoad(true), 1200);
-      }
+    const loadNow = () => {
+      setShouldLoad(true);
     };
 
+    const schedulePostLoad = () => {
+      // Wait past the initial TBT/TTI window so 1.18 MB WASM + Lottie assets don't block startup
+      delayTimer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idleId = window.requestIdleCallback(loadNow, { timeout: 2000 });
+        } else {
+          loadNow();
+        }
+      }, 5500);
+    };
+
+    const interactionEvents = ["pointerdown", "keydown", "scroll"];
+    interactionEvents.forEach((evt) =>
+      window.addEventListener(evt, loadNow, { once: true, passive: true })
+    );
+
     if (document.readyState === "complete") {
-      scheduleIdleLoad();
+      schedulePostLoad();
     } else {
-      window.addEventListener("load", scheduleIdleLoad, { once: true });
+      window.addEventListener("load", schedulePostLoad, { once: true });
     }
 
     return () => {
-      window.removeEventListener("load", scheduleIdleLoad);
+      window.removeEventListener("load", schedulePostLoad);
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, loadNow)
+      );
       if (idleId !== null && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleId);
       }
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
+      if (delayTimer !== null) {
+        window.clearTimeout(delayTimer);
       }
     };
   }, [shouldLoad]);
