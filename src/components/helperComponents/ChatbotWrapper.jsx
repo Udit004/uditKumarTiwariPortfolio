@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useState } from "react";
+import React, { Component, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Bot } from "lucide-react";
 
@@ -39,6 +39,41 @@ const ChatbotWrapper = () => {
     if (open) setOpenOnLoad(true);
     if (!shouldLoad) setShouldLoad(true);
   };
+
+  // Load Marcos automatically after the full app has loaded and the main thread is idle
+  useEffect(() => {
+    if (shouldLoad || typeof window === "undefined") return;
+
+    let idleId = null;
+    let fallbackTimer = null;
+
+    const scheduleIdleLoad = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(
+          () => setShouldLoad(true),
+          { timeout: 3000 }
+        );
+      } else {
+        fallbackTimer = window.setTimeout(() => setShouldLoad(true), 1200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdleLoad();
+    } else {
+      window.addEventListener("load", scheduleIdleLoad, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", scheduleIdleLoad);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
+    };
+  }, [shouldLoad]);
 
   if (!shouldLoad) {
     return (
