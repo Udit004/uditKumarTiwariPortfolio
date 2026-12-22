@@ -162,7 +162,7 @@ export function Footer() {
                 <p className="text-sm font-semibold text-slate-200">
                   India · Remote
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-400">
                   Available for remote work &amp; opportunities
                 </p>
               </div>
@@ -183,10 +183,10 @@ export function Footer() {
       {/* ── Bottom Bar ── */}
       <div className="relative z-10 border-t border-white/5 px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-400">
             © {currentYear} Udit Kumar Tiwari. All rights reserved.
           </p>
-          <p className="flex items-center gap-1.5 text-xs text-slate-600">
+          <p className="flex items-center gap-1.5 text-xs text-slate-400">
             Crafted with
             <Heart
               className="h-3 w-3 fill-purple-500 text-purple-500"

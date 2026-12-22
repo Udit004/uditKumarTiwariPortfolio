@@ -38,10 +38,7 @@ const fontVariables = [inter, jetbrainsMono, spaceGrotesk, caveat]
   .join(" ");
 
 export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0614" },
-  ],
+  themeColor: "#05020d",
   width: "device-width",
   initialScale: 1,
 };
@@ -170,11 +167,17 @@ export default function RootLayout({ children }) {
   return (
     // The theme script edits <html>'s class before React hydrates,
     // so the hydration warning is suppressed on this element.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={`${fontVariables} antialiased font-sans`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-purple-600 focus:text-white focus:text-sm focus:font-medium focus:outline-none focus:ring-2 focus:ring-purple-300"
+        >
+          Skip to main content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

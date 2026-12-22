@@ -49,6 +49,15 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isHomeRoute]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
   const navItems = isHomeRoute
     ? ["Home", "About", "Skills", "Experience", "Projects", "Certificates", "Contact", "Blog"]
     : ["Portfolio", "Blog"];
@@ -124,7 +133,7 @@ const Navbar = () => {
                   {isHomeRoute && item !== "Blog" ? (
                     <button
                       onClick={() => handleNavClick(item)}
-                      className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-all duration-200 rounded-md group cursor-pointer ${
+                      className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-200 rounded-md group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
                         active
                           ? "text-purple-400"
                           : "text-gray-300 hover:text-white"
@@ -141,7 +150,7 @@ const Navbar = () => {
                     <Link
                       href={item === "Blog" ? "/blog" : item === "Portfolio" ? "/" : `/#${item.toLowerCase()}`}
                       prefetch={true}
-                      className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-all duration-200 rounded-md group ${
+                      className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-200 rounded-md group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
                         active
                           ? "text-purple-400"
                           : "text-gray-300 hover:text-white"
@@ -160,27 +169,15 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* ── Right status badge (desktop) ── */}
-          <div className="hidden md:flex items-center">
-            <div className="ios-glass-pill flex items-center gap-2 px-3 py-1.5">
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <circle cx="9" cy="5" r="2.5" stroke="rgba(168,85,247,0.8)" strokeWidth="1.5" />
-                <line x1="9" y1="7.5" x2="9" y2="14" stroke="rgba(168,85,247,0.5)" strokeWidth="1.2" strokeLinecap="round" />
-                <circle cx="9" cy="15.5" r="1.5" fill="rgba(168,85,247,0.9)" />
-              </svg>
-              <div className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-            </div>
-          </div>
-
           {/* ── Mobile hamburger ── */}
           <button
             type="button"
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden ios-glass-btn p-2 rounded-xl text-gray-200 hover:text-white cursor-pointer"
+            className="md:hidden ios-glass-btn min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-gray-200 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
           >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
+            {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </nav>

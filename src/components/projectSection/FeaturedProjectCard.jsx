@@ -4,7 +4,7 @@ import { ExternalLink, Github, Zap } from "lucide-react";
 import TechBadge from "./TechBadge";
 
 const FeaturedProjectCard = ({ project }) => (
-  <div className="ios-glass-card relative rounded-3xl overflow-hidden mb-8">
+  <div className="surface-card relative rounded-3xl overflow-hidden mb-8">
     <div className="grid lg:grid-cols-2 gap-0">
       <div className="p-8 sm:p-10 flex flex-col justify-center">
         <span className="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-xs font-semibold mb-6 border border-purple-500/30">

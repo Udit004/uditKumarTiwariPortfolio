@@ -74,13 +74,27 @@ SocialGrid.displayName = "SocialGrid";
 /*  Message form field                                                */
 /* ------------------------------------------------------------------ */
 const FormField = memo(
-  ({ id, name, type = "text", icon: Icon, placeholder, value, onChange, textarea }) => {
+  ({
+    id,
+    name,
+    label,
+    type = "text",
+    autoComplete,
+    icon: Icon,
+    placeholder,
+    value,
+    onChange,
+    textarea,
+  }) => {
     const sharedClasses =
-      "w-full rounded-xl border border-white/10 bg-white/[0.03] py-3 pl-11 pr-4 text-sm sm:text-base text-white placeholder-gray-500 transition-all duration-300 hover:border-white/20 focus:border-purple-500/60 focus:outline-none focus:ring-2 focus:ring-purple-500/40";
+      "w-full rounded-xl border border-white/10 bg-white/[0.03] py-3 pl-11 pr-4 text-sm sm:text-base text-white placeholder-gray-400 transition-[border-color,box-shadow] duration-200 hover:border-white/20 focus-visible:border-purple-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/40";
 
     return (
       <div className="relative">
-        <Icon className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-gray-500" />
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <Icon className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-gray-400" aria-hidden="true" />
         {textarea ? (
           <textarea
             id={id}
@@ -97,6 +111,7 @@ const FormField = memo(
             id={id}
             name={name}
             type={type}
+            autoComplete={autoComplete}
             required
             placeholder={placeholder}
             value={value}
@@ -135,12 +150,16 @@ const ContactClient = ({ contactIcons }) => {
     e.preventDefault();
     setStatus({ loading: true, success: false, error: false });
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const subject = encodeURIComponent(formData.subject || "Portfolio Inquiry");
+      const body = encodeURIComponent(
+        `Name: ${formData.user_name}\nEmail: ${formData.user_email}\n\n${formData.message}`
+      );
+      window.location.href = `mailto:rajankumart266@gmail.com?subject=${subject}&body=${body}`;
       setStatus({ loading: false, success: true, error: false });
       setFormData({ user_name: "", user_email: "", subject: "", message: "" });
     } catch (error) {
       setStatus({ loading: false, success: false, error: true });
-      console.error("Error sending message:", error);
+      console.error("Error opening email client:", error);
     }
   };
 
@@ -156,30 +175,8 @@ const ContactClient = ({ contactIcons }) => {
 
       {/* Centered form card + social links below */}
       <div className="w-full max-w-2xl mx-auto">
-        <div className="group relative rounded-2xl sm:rounded-3xl p-[1.5px] transition-all duration-500 hover:-translate-y-1 shadow-2xl shadow-black/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(168,85,247,0.18)]">
-          {/* Outer soft glow from the 2 opposite clockwise sweeps */}
-          <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden opacity-75 blur-md">
-            <div
-              className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
-              style={{
-                background:
-                  "conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgba(168,85,247,0.9) 85deg, rgba(34,211,238,0.95) 95deg, transparent 120deg, transparent 240deg, rgba(236,72,153,0.9) 265deg, rgba(168,85,247,0.95) 275deg, transparent 300deg, transparent 360deg)",
-              }}
-            />
-          </div>
-
-          {/* Crisp 1.5px border with 2 opposite clockwise rotating sweeps */}
-          <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-white/10">
-            <div
-              className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
-              style={{
-                background:
-                  "conic-gradient(from 0deg, transparent 0deg, transparent 65deg, rgba(168,85,247,0.95) 88deg, rgba(34,211,238,1) 95deg, transparent 115deg, transparent 245deg, rgba(236,72,153,0.95) 268deg, rgba(168,85,247,1) 275deg, transparent 295deg, transparent 360deg)",
-              }}
-            />
-          </div>
-
-          <div className="relative overflow-hidden rounded-[calc(1rem-1.5px)] sm:rounded-[calc(1.5rem-1.5px)] bg-[#080414]/95 p-6 sm:p-8 backdrop-blur-xl">
+        <div className="surface-card group relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl shadow-black/40">
+          <div className="relative overflow-hidden p-6 sm:p-8">
           {/* Ambient interactive gradient glow */}
           <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-purple-500/20 via-fuchsia-500/10 to-transparent blur-3xl transition-all duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 opacity-40" />
           <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-tr from-blue-500/15 via-purple-500/10 to-transparent blur-3xl transition-all duration-700 ease-out group-hover:scale-125 group-hover:opacity-100 opacity-30" />
@@ -205,6 +202,8 @@ const ContactClient = ({ contactIcons }) => {
             <FormField
               id="user_name"
               name="user_name"
+              label="Your Name"
+              autoComplete="name"
               icon={User}
               placeholder="Your Name"
               value={formData.user_name}
@@ -213,7 +212,9 @@ const ContactClient = ({ contactIcons }) => {
             <FormField
               id="user_email"
               name="user_email"
+              label="Your Email"
               type="email"
+              autoComplete="email"
               icon={Mail}
               placeholder="Your Email"
               value={formData.user_email}
@@ -222,6 +223,8 @@ const ContactClient = ({ contactIcons }) => {
             <FormField
               id="subject"
               name="subject"
+              label="Subject"
+              autoComplete="off"
               icon={Tag}
               placeholder="Subject"
               value={formData.subject}
@@ -230,56 +233,55 @@ const ContactClient = ({ contactIcons }) => {
             <FormField
               id="message"
               name="message"
+              label="Your Message"
               icon={MessageSquare}
               placeholder="Your Message"
               value={formData.message}
-              onChange={handleChange}
+              onChange={onChange => handleChange(onChange)}
               textarea
             />
 
-            {status.success && (
-              <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-3 sm:p-4 text-green-300">
-                <div className="flex items-center text-sm sm:text-base">
-                  <span className="mr-2 h-2 w-2 rounded-full bg-green-400" />
-                  Message sent successfully! I&apos;ll get back to you soon.
+            <div aria-live="polite" role="status">
+              {status.success && (
+                <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-3 sm:p-4 text-green-300">
+                  <div className="flex items-center text-sm sm:text-base">
+                    <span className="mr-2 h-2 w-2 rounded-full bg-green-400" aria-hidden="true" />
+                    Message draft opened in your email client! You can also reach me directly at rajankumart266@gmail.com.
+                  </div>
                 </div>
-              </div>
-            )}
-            {status.error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 sm:p-4 text-red-300">
-                <div className="flex items-center text-sm sm:text-base">
-                  <span className="mr-2 h-2 w-2 rounded-full bg-red-400" />
-                  Failed to send message. Please try again later.
+              )}
+              {status.error && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 sm:p-4 text-red-300">
+                  <div className="flex items-center text-sm sm:text-base">
+                    <span className="mr-2 h-2 w-2 rounded-full bg-red-400" aria-hidden="true" />
+                    Failed to open email client. Please email rajankumart266@gmail.com directly.
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             <button
               type="submit"
               disabled={status.loading}
-              className="ios-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 sm:py-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className="ios-glass-btn-primary flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 sm:py-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
             >
               {status.loading ? (
                 <>
-                  <span className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  <span>Sending...</span>
+                  <span className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+                  <span>Opening Email…</span>
                 </>
               ) : (
                 <>
-                  <Send className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <Send className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                   <span>Send Message</span>
-                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 opacity-80" />
+                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 opacity-80" aria-hidden="true" />
                 </>
               )}
             </button>
 
             <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-400">
-              <Lock className="h-3.5 w-3.5" />
-              Your information is safe with me. I respect your{" "}
-              <a href="#" className="text-blue-400 hover:underline">
-                privacy
-              </a>
-              .
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              Your information is never stored or shared with third parties.
             </p>
           </form>
           </div>

@@ -50,7 +50,7 @@ const Page = () => {
   return (
     <>
       <Navbar />
-      <main>
+      <main id="main-content">
         <Home />
         <About />
         <LazySection id="skills" minHeight="900px">

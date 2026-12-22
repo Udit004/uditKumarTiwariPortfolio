@@ -63,31 +63,11 @@ const Experience = () => {
                   </div>
 
                   {/* Experience Card */}
-                  <div className="md:ml-24 ios-glass-card group relative overflow-hidden rounded-2xl hover:-translate-y-1">
+                  <div className="md:ml-24 surface-card group relative overflow-hidden rounded-2xl hover:-translate-y-1">
                     {/* Gradient glow on hover */}
-                    <div className={`absolute -inset-0.5 bg-gradient-to-r ${exp.color} rounded-2xl blur opacity-0 group-hover:opacity-30 transition duration-500`} />
-                    
-                    {/* Glass Shine Animation - Realistic Multi-layer */}
-                    <motion.div
-                      key={`shine-${exp.id}-${index}`}
-                      className="absolute inset-0 z-10 pointer-events-none overflow-hidden rounded-2xl"
-                      initial={{ x: "-100%" }}
-                      animate={{ x: "200%" }}
-                      transition={{
-                        duration: 5,
-                        delay: index * 0.5,
-                        repeat: Infinity,
-                        repeatDelay: 0,
-                        ease: "easeInOut"
-                      }}
-                    >
-                      {/* Single realistic glass shine: low -> high -> low */}
-                      <div className="h-full w-[50%] -skew-x-12">
-                        <div className="h-full w-full bg-gradient-to-r from-transparent via-[15%] via-white/10 via-[35%] via-white/20 via-[50%] via-white/35 via-[65%] via-white/20 via-[85%] via-white/10 to-transparent blur-md" />
-                      </div>
-                    </motion.div>
-                    
-                    <div className="relative bg-slate-900/90 backdrop-blur-sm rounded-2xl p-6 md:p-8">
+                    <div className={`pointer-events-none absolute -inset-0.5 bg-gradient-to-r ${exp.color} rounded-2xl blur opacity-0 group-hover:opacity-20 transition-opacity duration-300`} />
+
+                    <div className="relative rounded-2xl p-6 md:p-8">
                       {/* Type Badge */}
                       <div className="absolute top-4 right-4">
                         <span className={`px-3 py-1.5 text-xs font-semibold rounded-full bg-gradient-to-r ${exp.color} text-white shadow-lg flex items-center gap-1`}>

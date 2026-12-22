@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { Code2, Bot, Palette, ArrowUpRight, MessageSquare } from "lucide-react";
+import { Code2, ArrowUpRight, MessageSquare } from "lucide-react";
 import CustomTypeAnimation from "./CustomTypeAnimation";
 
 /* ─────────────────────────────────────────
@@ -19,31 +19,9 @@ const StatPill = ({ icon: Icon, value, label, color }) => (
 );
 
 /* ─────────────────────────────────────────
-   Individual floating glassmorphism card
-───────────────────────────────────────── */
-const FloatingCard = ({ icon: Icon, title, subtitle, className, iconBg }) => (
-  <div
-    className={`ios-glass-card flex items-center gap-3 px-4 py-3 rounded-2xl
-      max-w-[210px]
-      ${className}`}
-  >
-    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-      <Icon size={18} className="text-white" />
-    </div>
-    <div className="min-w-0">
-      <p className="text-white font-semibold text-sm leading-none mb-1 whitespace-nowrap">{title}</p>
-      <p className="text-gray-400 text-xs whitespace-nowrap">{subtitle}</p>
-    </div>
-  </div>
-);
-
-/* ─────────────────────────────────────────
    Main Hero
 ───────────────────────────────────────── */
 const Home = () => {
-  const card1Ref = useRef(null);
-  const card2Ref = useRef(null);
-  const card3Ref = useRef(null);
   const portraitRef = useRef(null);
   const leftRef = useRef(null);
   const glowDotsRef = useRef([]);
@@ -287,18 +265,18 @@ const Home = () => {
             <div className="flex flex-col sm:flex-row w-full sm:w-auto items-center gap-4 mb-10">
               <a
                 href="#projects"
-                className="ios-glass-btn-primary w-full sm:w-auto group relative flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm overflow-hidden"
+                className="ios-glass-btn-primary w-full sm:w-auto group relative flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
               >
                 <span className="relative z-10">View My Work</span>
-                <ArrowUpRight size={16} className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
+                <ArrowUpRight size={16} aria-hidden="true" className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
               </a>
 
               <a
                 href="#contact"
-                className="ios-glass-btn w-full sm:w-auto group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm"
+                className="ios-glass-btn w-full sm:w-auto group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               >
                 <span className="relative z-10">Get In Touch</span>
-                <MessageSquare size={16} className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
+                <MessageSquare size={16} aria-hidden="true" className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
               </a>
             </div>
 
@@ -378,48 +356,6 @@ const Home = () => {
                   fetchPriority="high"
                   className="object-contain object-bottom"
                   sizes="(max-width: 640px) 320px, (max-width: 1024px) 420px, 500px"
-                />
-              </div>
-
-              {/* ── Floating Card 1: Clean Code (top-right) ── */}
-              <div
-                ref={card1Ref}
-                className="absolute z-30 top-[6%] right-[1%] sm:-right-[8%] lg:-right-[4%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-top-right animate-[float-slow_6s_ease-in-out_infinite]"
-              >
-                <FloatingCard
-                  icon={Code2}
-                  title="Clean Code"
-                  subtitle="Scalable Solutions"
-                  className="!relative"
-                  iconBg="bg-purple-600/70"
-                />
-              </div>
-
-              {/* ── Floating Card 2: AI Integration (mid-right) ── */}
-              <div
-                ref={card2Ref}
-                className="absolute z-30 top-[45%] right-[0%] sm:-right-[10%] lg:-right-[6%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-right animate-[float-slower_7s_ease-in-out_infinite]"
-              >
-                <FloatingCard
-                  icon={Bot}
-                  title="AI Integration"
-                  subtitle="Smart Applications"
-                  className="!relative"
-                  iconBg="bg-blue-600/70"
-                />
-              </div>
-
-              {/* ── Floating Card 3: Modern Design (bottom-left) ── */}
-              <div
-                ref={card3Ref}
-                className="absolute z-30 bottom-[12%] left-[1%] sm:-left-[6%] lg:-left-[2%] scale-[0.68] sm:scale-[0.85] lg:scale-100 origin-bottom-left animate-[float-slow_8s_ease-in-out_infinite]"
-              >
-                <FloatingCard
-                  icon={Palette}
-                  title="Modern Design"
-                  subtitle="Great User Experience"
-                  className="!relative"
-                  iconBg="bg-pink-600/70"
                 />
               </div>
 

@@ -1,61 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import AboutClient from "./AboutClient";
+import QuoteCarousel from "./QuoteCarousel";
 import PlaylistClient from "./playlist/PlaylistClient";
 import { getYouTubePlaylist } from "@/lib/youtubePlaylist";
 import { Code2, Smartphone, Zap, Brain } from "lucide-react";
-
-// ─── Tech stack data (untouched) ───────────────────────────────────────────
-const techStack = [
-    { 
-      name: "React.js", 
-      color: "from-blue-400 to-cyan-500", 
-      icon: "/icons/devicons/react-original.svg",
-      description: "UI Library" 
-    },
-    { 
-      name: "Next.js", 
-      color: "from-gray-200 to-gray-400", 
-      icon: "/icons/devicons/nextjs-original.svg", 
-      description: "React Framework" 
-    },
-    { 
-      name: "JavaScript", 
-      color: "from-yellow-300 to-yellow-500", 
-      icon: "/icons/devicons/javascript-original.svg", 
-      description: "ES6+" 
-    },
-    { 
-      name: "TypeScript", 
-      color: "from-blue-500 to-blue-700", 
-      icon: "/icons/devicons/typescript-original.svg", 
-      description: "Type Safety" 
-    },
-    { 
-      name: "Tailwind CSS", 
-      color: "from-cyan-400 to-blue-500", 
-      icon: "/icons/devicons/tailwindcss-original.svg", 
-      description: "Styling" 
-    },
-    { 
-      name: "MongoDB", 
-      color: "from-green-400 to-green-600", 
-      icon: "/icons/devicons/mongodb-original.svg", 
-      description: "Database" 
-    },
-    { 
-      name: "Node.js", 
-      color: "from-green-500 to-lime-600", 
-      icon: "/icons/devicons/nodejs-original.svg", 
-      description: "Runtime" 
-    },
-    { 
-      name: "Git", 
-      color: "from-orange-400 to-red-500", 
-      icon: "/icons/devicons/git-original.svg", 
-      description: "Version Control" 
-    }
-];
 
 // ─── What I Do services ─────────────────────────────────────────────────────
 const services = [
@@ -142,12 +90,9 @@ const About = async () => {
           {/* ── COL 1: Left — Bio ── */}
           <div className="flex flex-col gap-6 lg:order-1 order-2">
             {/* Heading */}
-            <h2 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
               About{" "}
-              <span
-                className="bg-clip-text text-transparent"
-                style={{ backgroundImage: "linear-gradient(90deg,#a855f7,#6366f1 55%,#38bdf8)" }}
-              >
+              <span className="text-purple-300">
                 Me
               </span>
             </h2>
@@ -221,56 +166,26 @@ const About = async () => {
                 }}
               />
 
-              {/* Card (image only) with dual opposite clockwise border sweep */}
+              {/* Clean framed portrait card */}
               <div
-                className="relative rounded-3xl p-[1.5px]"
+                className="relative rounded-3xl border border-white/15 overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.65)]"
                 style={{
-                  boxShadow: "0 25px 60px rgba(0,0,0,0.6)",
                   zIndex: 1,
+                  background: "linear-gradient(160deg, rgba(23, 2, 38, 0.95) 0%, rgba(15,5,30,0.98) 60%)",
                 }}
               >
-                {/* Outer soft glow from the 2 opposite clockwise sweeps */}
-                <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden opacity-75 blur-md">
-                  <div
-                    className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
-                    style={{
-                      background:
-                        "conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgba(168,85,247,0.9) 85deg, rgba(34,211,238,0.95) 95deg, transparent 120deg, transparent 240deg, rgba(236,72,153,0.9) 265deg, rgba(168,85,247,0.95) 275deg, transparent 300deg, transparent 360deg)",
-                    }}
+                {/* Portrait — grayscale to match editorial tone */}
+                <div className="relative w-full aspect-[3/4]">
+                  <Image
+                    src="/assets/aboutSection/aboutSection_Image.png"
+                    alt="Udit Kumar Tiwari - Full Stack Developer"
+                    fill
+                    loading="lazy"
+                    sizes="(max-width: 640px) 280px, 320px"
+                    className="object-cover object-top grayscale contrast-125"
                   />
-                </div>
-
-                {/* Crisp 1.5px border with 2 opposite clockwise rotating sweeps */}
-                <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden bg-white/10">
-                  <div
-                    className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 animate-[spin_6s_linear_infinite]"
-                    style={{
-                      background:
-                        "conic-gradient(from 0deg, transparent 0deg, transparent 65deg, rgba(168,85,247,0.95) 88deg, rgba(34,211,238,1) 95deg, transparent 115deg, transparent 245deg, rgba(236,72,153,0.95) 268deg, rgba(168,85,247,1) 275deg, transparent 295deg, transparent 360deg)",
-                    }}
-                  />
-                </div>
-
-                <div
-                  className="relative rounded-[calc(1.5rem-1.5px)] overflow-hidden"
-                  style={{
-                    background: "linear-gradient(160deg, rgba(23, 2, 38, 0.95) 0%, rgba(15,5,30,0.98) 60%)",
-                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
-                  }}
-                >
-                  {/* Portrait — grayscale to match reference */}
-                  <div className="relative w-full aspect-[3/4]">
-                    <Image
-                      src="/assets/aboutSection/aboutSection_Image.png"
-                      alt="Udit Kumar Tiwari - Full Stack Developer"
-                      fill
-                      loading="lazy"
-                      sizes="(max-width: 640px) 280px, 320px"
-                      className="object-cover object-top grayscale contrast-125"
-                    />
-                    {/* Gradient fade at bottom */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0316] via-transparent to-transparent" />
-                  </div>
+                  {/* Gradient fade at bottom */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0316] via-transparent to-transparent" />
                 </div>
               </div>
 
@@ -333,8 +248,8 @@ const About = async () => {
 
         </div>
 
-        {/* ════════ TECH STACK (untouched) ════════ */}
-        <AboutClient techStack={techStack} />
+        {/* ════════ QUOTE CAROUSEL ════════ */}
+        <QuoteCarousel />
 
         {/* ════════ ON ROTATION (Embedded YT Music RSS Widget) ════════ */}
         <div className="mt-16 md:mt-20">

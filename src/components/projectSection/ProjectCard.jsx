@@ -4,7 +4,7 @@ import { ExternalLink, Github, Download } from "lucide-react";
 import TechBadge from "./TechBadge";
 
 const ProjectCard = ({ project }) => (
-    <div className="ios-glass-card group rounded-2xl overflow-hidden hover:-translate-y-1">
+    <div className="surface-card group rounded-2xl overflow-hidden hover:-translate-y-1">
         <div className="relative aspect-video overflow-hidden">
             <Image
                 src={project.image}
