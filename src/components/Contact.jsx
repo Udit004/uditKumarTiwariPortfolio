@@ -39,12 +39,6 @@ const Contact = () => {
       id="contact"
       className="section-perf section-cosmic-bg relative overflow-hidden py-16 sm:py-24 min-h-screen"
     >
-      {/* Ambient glow — matches the floating orbs already defined in globals.css */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl animate-[float-slow_9s_ease-in-out_infinite]" />
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl animate-[float-slower_12s_ease-in-out_infinite]" />
-      </div>
-
       <div className="container relative z-10 mx-auto px-4 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <ContactClient contactIcons={contactIcons} />
