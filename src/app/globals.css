@@ -178,6 +178,17 @@
   }
 }
 
+@keyframes flap-tick {
+  0% {
+    transform: perspective(180px) rotateX(-75deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: perspective(180px) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
 /* Skip off-screen layout/paint for below-the-fold sections */
 .section-perf {
   content-visibility: auto;

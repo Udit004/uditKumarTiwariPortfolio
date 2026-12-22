@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -12,36 +12,41 @@ const Navbar = () => {
   const [activeSection, setActiveSection] = useState("Home");
   const pathname = usePathname();
   const router = useRouter();
-  const sectionCacheRef = useRef({});
 
   const isHomeRoute = pathname === "/";
 
   // ── Scroll handler: update background + active section ──
   useEffect(() => {
+    const sections = ["home", "about", "skills", "experience", "projects", "certificates", "contact"];
+
     const handleScroll = throttle(() => {
       setScrolled(window.scrollY > 20);
 
-      if (isHomeRoute) {
-        const sections = ["home", "about", "skills", "experience", "projects", "certificates", "contact"];
-        const scrollPosition = window.scrollY + 100;
+      if (!isHomeRoute) return;
 
-        for (const section of sections) {
-          if (!sectionCacheRef.current[section]) {
-            sectionCacheRef.current[section] = document.getElementById(section);
-          }
-        }
+      // If at the very bottom of the page, highlight Contact
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
+      if (atBottom) {
+        setActiveSection("Contact");
+        return;
+      }
 
-        for (const section of sections) {
-          const element = sectionCacheRef.current[section];
-          if (element) {
-            const { offsetTop, offsetHeight } = element;
-            if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-              setActiveSection(section.charAt(0).toUpperCase() + section.slice(1));
-              break;
-            }
-          }
+      // Query live DOM each tick so LazySection swaps (placeholder -> section) never leave stale refs
+      const triggerOffset = 140;
+      let current = "home";
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (!element) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= triggerOffset) {
+          current = section;
         }
       }
+
+      setActiveSection(current.charAt(0).toUpperCase() + current.slice(1));
     }, 100);
 
     window.addEventListener("scroll", handleScroll, { passive: true });
