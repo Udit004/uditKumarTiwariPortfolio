@@ -285,14 +285,12 @@ const AIPortfolioChatbot = ({ initialOpen = false }) => {
     }
   };
 
-  // Updated quick questions to be more versatile
+  // Focused portfolio prompts that send immediately on click
   const quickQuestions = [
-    "Tell me about Udit's skills and experience",
-    "What projects has he worked on?",
-    "How can I contact Udit?",
-    "What's the weather like today?",
-    "Explain artificial intelligence",
-    "What's trending in web development?",
+    "Skills & Tech Stack",
+    "Featured Projects",
+    "Work Experience",
+    "How to Contact Udit",
   ];
 
   // Cleanup on unmount
@@ -358,40 +356,24 @@ const AIPortfolioChatbot = ({ initialOpen = false }) => {
         )}
       </AnimatePresence>
 
-      {/* Custom Scrollbar Styles */}
+      {/* Scoped Chat Scrollbar Styles */}
       <style>{`
-        .scrollbar-thin {
+        .chat-scroll {
           scrollbar-width: thin;
+          scrollbar-color: rgba(168, 85, 247, 0.35) transparent;
         }
-        .scrollbar-thumb-gray-300::-webkit-scrollbar-thumb {
-          background-color: #d1d5db;
-          border-radius: 0.375rem;
-        }
-        .scrollbar-thumb-gray-600::-webkit-scrollbar-thumb {
-          background-color: #4b5563;
-          border-radius: 0.375rem;
-        }
-        .scrollbar-track-transparent::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        ::-webkit-scrollbar {
+        .chat-scroll::-webkit-scrollbar {
           width: 4px;
         }
-        ::-webkit-scrollbar-track {
+        .chat-scroll::-webkit-scrollbar-track {
           background: transparent;
         }
-        ::-webkit-scrollbar-thumb {
-          background-color: #d1d5db;
-          border-radius: 0.375rem;
+        .chat-scroll::-webkit-scrollbar-thumb {
+          background-color: rgba(168, 85, 247, 0.35);
+          border-radius: 9999px;
         }
-        .dark ::-webkit-scrollbar-thumb {
-          background-color: #4b5563;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-          background-color: #9ca3af;
-        }
-        .dark ::-webkit-scrollbar-thumb:hover {
-          background-color: #6b7280;
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+          background-color: rgba(168, 85, 247, 0.6);
         }
       `}</style>
     </>

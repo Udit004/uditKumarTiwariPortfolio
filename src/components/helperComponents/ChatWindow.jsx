@@ -1,17 +1,20 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  X, 
-  Minimize2, 
-  Send, 
-  Mic, 
-  MicOff, 
-  Volume2, 
+import {
+  X,
+  Minus,
+  Maximize2,
+  Minimize2,
+  Send,
+  Mic,
+  MicOff,
+  Volume2,
   VolumeX,
-  Phone,
-  PhoneOff,
+  AudioLines,
   Bot,
-  User
+  Plus,
+  Sparkles,
 } from "lucide-react";
 
 const ChatWindow = ({
@@ -24,13 +27,10 @@ const ChatWindow = ({
   inputMessage,
   setInputMessage,
   handleSendMessage,
-  handleKeyPress,
   quickQuestions,
   isListening,
   speechSupported,
   isSpeaking,
-  speechEnabled,
-  setSpeechEnabled,
   toggleListening,
   isVoiceMode,
   voiceModeActive,
@@ -39,555 +39,421 @@ const ChatWindow = ({
   interimTranscript,
   voiceInputComplete,
   toggleSpeech,
-  stopSpeaking
+  stopSpeaking,
 }) => {
-  const handleQuickQuestion = (question) => {
-    setInputMessage(question);
-    setTimeout(() => handleSendMessage(), 100);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showPrompts, setShowPrompts] = useState(false);
+
+  // Close prompts first on Escape, otherwise close chat
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (showPrompts) {
+          setShowPrompts(false);
+        } else {
+          setIsOpen(false);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showPrompts, setIsOpen]);
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!inputMessage.trim() || isTyping) return;
+    setShowPrompts(false);
+    handleSendMessage();
   };
 
-  // Enhanced Voice Mode Full-Screen UI
-  if (isVoiceMode && voiceModeActive) {
+  const handlePromptClick = (question) => {
+    setShowPrompts(false);
+    handleSendMessage(question);
+  };
+
+  const toggleFullscreen = () => {
+    if (isMinimized) setIsMinimized(false);
+    setIsFullscreen((prev) => !prev);
+  };
+
+  const handleMinimize = () => {
+    if (isFullscreen) setIsFullscreen(false);
+    setIsMinimized((prev) => !prev);
+  };
+
+  const containerSizeClasses = isMinimized
+    ? "bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] sm:w-[340px] h-auto"
+    : isFullscreen
+    ? "inset-3 sm:inset-6 lg:inset-y-8 lg:inset-x-auto lg:right-8 lg:w-[760px]"
+    : "bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] sm:h-[580px]";
+
+  const shellClasses = `fixed z-50 rounded-2xl border border-white/15 bg-[#090516]/95 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.75),0_0_40px_rgba(168,85,247,0.12)] overflow-hidden flex flex-col ${containerSizeClasses}`;
+
+  const renderHeader = () => (
+    <div className="px-4 py-3 border-b border-white/10 bg-white/[0.02] flex items-center justify-between shrink-0">
+      <h3 className="text-white font-semibold text-sm tracking-tight">
+        Marcos AI
+      </h3>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={handleMinimize}
+          aria-label={isMinimized ? "Restore chat" : "Minimize chat"}
+          title={isMinimized ? "Restore" : "Minimize"}
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+        >
+          <Minus className="w-4 h-4" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+        >
+          {isFullscreen ? (
+            <Minimize2 className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label="Close chat"
+          title="Close"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+        >
+          <X className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+
+  // ── Voice Mode UI ──
+  if (isVoiceMode && voiceModeActive && !isMinimized) {
     return (
       <motion.div
         key="voice-mode-ui"
-        className="fixed bottom-6 right-6 z-50 w-80 sm:w-96 h-[500px] sm:h-[600px] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col"
-        initial={{ scale: 0, y: 100, opacity: 0 }}
+        role="dialog"
+        aria-label="Marcos AI Voice Assistant"
+        className={shellClasses}
+        initial={{ scale: 0.94, y: 24, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0, y: 100, opacity: 0 }}
-        transition={{ type: "spring", damping: 20, stiffness: 300 }}
+        exit={{ scale: 0.94, y: 24, opacity: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
       >
-        {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-4 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-              <Bot className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-white font-semibold text-sm">
-                Udit's AI Assistant
-              </h3>
-              <p className="text-white/80 text-xs">
-                {isListening ? "Listening..." : 
-                 isSpeaking ? "Speaking..." : 
-                 "Voice Mode Active"}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-2">
-            {/* Voice Mode Toggle Button */}
-            <button
-              onClick={toggleVoiceMode}
-              aria-label="Disable voice mode"
-              className="text-white bg-green-500/80 hover:bg-green-600 p-1 rounded transition-colors"
-              title="Disable voice mode"
-            >
-              <Phone className="w-4 h-4" />
-            </button>
-            
-            {/* Global Speech Stop Button */}
-            {isSpeaking && (
-              <button
-                onClick={stopSpeaking}
-                className="p-1 rounded transition-colors text-white bg-red-500/80 hover:bg-red-600"
-                title="Stop speaking"
-              >
-                <VolumeX className="w-4 h-4" />
-              </button>
-            )}
-            
-            {/* Speech Toggle Button */}
-            <button
-              onClick={() => setSpeechEnabled(!speechEnabled)}
-              aria-label={speechEnabled ? "Disable auto-speech" : "Enable auto-speech"}
-              className={`p-1 rounded transition-colors ${
-                speechEnabled
-                  ? "text-white bg-white/20"
-                  : "text-white/60 hover:text-white/80"
-              }`}
-              title={speechEnabled ? "Disable auto-speech" : "Enable auto-speech"}
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setIsMinimized(!isMinimized)}
-              aria-label={isMinimized ? "Expand chat" : "Minimize chat"}
-              className="text-white/80 hover:text-white p-1 rounded transition-colors"
-            >
-              <Minimize2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setIsOpen(false)}
-              aria-label="Close chat"
-              className="text-white/80 hover:text-white p-1 rounded transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+        {renderHeader()}
 
-        {/* Voice Mode Full-Screen Interface */}
-        <div className="flex-1 flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20">
-          {/* Voice Animation Circle */}
-          <div className="relative mb-8">
+        {/* Voice Stage */}
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center relative">
+          <div className="relative mb-7">
             <motion.div
-              className={`w-32 h-32 rounded-full flex items-center justify-center ${
-                isListening 
-                  ? 'bg-gradient-to-r from-red-400 to-pink-500' 
-                  : isSpeaking 
-                  ? 'bg-gradient-to-r from-blue-400 to-purple-500'
-                  : 'bg-gradient-to-r from-gray-400 to-gray-500'
+              className={`w-28 h-28 rounded-full flex items-center justify-center border ${
+                isListening
+                  ? "bg-rose-500/20 border-rose-400/50 text-rose-300"
+                  : isSpeaking
+                  ? "bg-purple-500/25 border-purple-400/50 text-purple-200"
+                  : "bg-white/[0.06] border-white/15 text-gray-200"
               }`}
               animate={
-                isListening 
-                  ? { scale: [1, 1.1, 1], opacity: [0.8, 1, 0.8] }
-                  : isSpeaking
-                  ? { scale: [1, 1.05, 1], rotate: [0, 5, -5, 0] }
-                  : { scale: 1 }
+                isListening || isSpeaking ? { scale: [1, 1.06, 1] } : { scale: 1 }
               }
               transition={{
-                duration: isListening ? 1.5 : isSpeaking ? 2 : 0.3,
-                repeat: (isListening || isSpeaking) ? Infinity : 0,
-                ease: "easeInOut"
+                duration: 1.6,
+                repeat: isListening || isSpeaking ? Infinity : 0,
+                ease: "easeInOut",
               }}
             >
               {isListening ? (
-                <Mic className="w-12 h-12 text-white" />
+                <Mic className="w-10 h-10" aria-hidden="true" />
               ) : isSpeaking ? (
-                <Volume2 className="w-12 h-12 text-white" />
+                <Volume2 className="w-10 h-10" aria-hidden="true" />
               ) : (
-                <Bot className="w-12 h-12 text-white" />
+                <Bot className="w-10 h-10" aria-hidden="true" />
               )}
             </motion.div>
 
-            {/* Pulse rings for listening */}
             {isListening && (
-              <>
-                <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-red-400"
-                  animate={{ scale: [1, 1.5, 2], opacity: [0.6, 0.3, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-                />
-                <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-red-400"
-                  animate={{ scale: [1, 1.3, 1.8], opacity: [0.4, 0.2, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
-                />
-              </>
+              <motion.div
+                className="pointer-events-none absolute inset-0 rounded-full border border-rose-400/50"
+                animate={{ scale: [1, 1.45], opacity: [0.6, 0] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+              />
             )}
           </div>
 
-          {/* Status Text */}
-          <motion.div
-            className="text-center mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
-              {isListening ? "I'm listening..." : 
-               isSpeaking ? "Speaking..." : 
-               "Voice Mode Active"}
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              {isListening ? "Say something to get started" : 
-               isSpeaking ? "Let me respond to that" : 
-               "Ready for your next question"}
-            </p>
-          </motion.div>
+          <h4 className="text-lg font-semibold text-white mb-1">
+            {isListening
+              ? "I'm listening…"
+              : isSpeaking
+              ? "Speaking…"
+              : "Voice mode active"}
+          </h4>
+          <p className="text-xs text-gray-400 max-w-[260px]">
+            Speak naturally — I&apos;ll listen and reply automatically.
+          </p>
 
-          {/* Real-time Transcript Display */}
           <AnimatePresence mode="wait">
             {(interimTranscript || currentTranscript || voiceInputComplete) && (
               <motion.div
                 key="transcript"
-                className="w-full max-w-md mx-auto"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
+                className="w-full max-w-md mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-left"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
               >
-                <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <User className="w-4 h-4 text-purple-500" />
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                      You said:
+                <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/80 mb-1">
+                  You said
+                </p>
+                <p className="text-sm text-gray-100 leading-relaxed">
+                  {currentTranscript}
+                  {interimTranscript && (
+                    <span className="text-gray-400 italic">
+                      {interimTranscript}
                     </span>
-                  </div>
-                  <p className="text-lg text-gray-800 dark:text-gray-200">
-                    {currentTranscript && (
-                      <span className="font-medium">{currentTranscript}</span>
-                    )}
-                    {interimTranscript && (
-                      <span className="text-gray-500 dark:text-gray-500 italic">
-                        {interimTranscript}
-                      </span>
-                    )}
-                    {voiceInputComplete && !isSpeaking && !isTyping && (
-                      <span className="text-green-500">
-                        <span className="inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse ml-2"></span>
-                      </span>
-                    )}
-                  </p>
-                </div>
+                  )}
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Voice Mode Controls */}
-          <motion.div
-            className="mt-8 flex space-x-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
+          <div className="mt-7 flex items-center gap-3">
             {isSpeaking && (
               <button
+                type="button"
                 onClick={stopSpeaking}
-                className="px-6 py-3 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors flex items-center space-x-2 shadow-lg"
+                className="ios-glass-btn px-4 py-2.5 rounded-xl text-xs font-medium text-rose-300 border-rose-400/30 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               >
-                <VolumeX className="w-4 h-4" />
-                <span>Stop Speaking</span>
+                <VolumeX className="w-4 h-4" aria-hidden="true" />
+                Stop Speaking
               </button>
             )}
-            
             <button
+              type="button"
               onClick={toggleVoiceMode}
-              className="px-6 py-3 bg-gray-500 text-white rounded-full hover:bg-gray-600 transition-colors flex items-center space-x-2 shadow-lg"
+              className="ios-glass-btn px-4 py-2.5 rounded-xl text-xs font-medium text-gray-200 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
             >
-              <X className="w-4 h-4" />
-              <span>Exit Voice Mode</span>
+              <X className="w-4 h-4" aria-hidden="true" />
+              Back to Text
             </button>
-          </motion.div>
-
-          {/* Subtle instruction text */}
-          <motion.p
-            className="text-xs text-gray-500 dark:text-gray-500 mt-6 text-center max-w-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            Just speak naturally - I'll listen, respond, and keep the conversation going automatically.
-          </motion.p>
+          </div>
         </div>
       </motion.div>
     );
   }
 
-  // Regular Chat UI
+  // ── Standard Chat UI ──
   return (
     <motion.div
       key="chatbot-window"
-      className={`fixed bottom-6 right-6 z-50 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col ${
-        isMinimized ? "w-80 h-16" : "w-80 sm:w-96 h-[500px] sm:h-[600px]"
-      }`}
-      initial={{ scale: 0, y: 100, opacity: 0 }}
+      role="dialog"
+      aria-label="Marcos AI Chat"
+      className={shellClasses}
+      initial={{ scale: 0.94, y: 24, opacity: 0 }}
       animate={{ scale: 1, y: 0, opacity: 1 }}
-      exit={{ scale: 0, y: 100, opacity: 0 }}
-      transition={{ type: "spring", damping: 20, stiffness: 300 }}
+      exit={{ scale: 0.94, y: 24, opacity: 0 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
     >
-      {/* Header */}
-      <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-4 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-            <Bot className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h3 className="text-white font-semibold text-sm">
-              Udit's AI Assistant
-            </h3>
-            <p className="text-white/80 text-xs">
-              {isSpeaking ? "Speaking..." : "Ask me anything!"}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center space-x-2">
-          {/* Voice Mode Toggle Button */}
-          {speechSupported && (
-            <button
-              onClick={toggleVoiceMode}
-              className={`p-1 rounded transition-colors ${
-                isVoiceMode
-                  ? "text-white bg-green-500/80 hover:bg-green-600"
-                  : "text-white/60 hover:text-white/80 hover:bg-white/10"
-              }`}
-              title={
-                isVoiceMode ? "Disable voice mode" : "Enable voice mode"
-              }
-            >
-              {isVoiceMode ? (
-                <Phone className="w-4 h-4" />
-              ) : (
-                <PhoneOff className="w-4 h-4" />
-              )}
-            </button>
-          )}
-          
-          {/* Global Speech Stop Button */}
-          {isSpeaking && (
-            <button
-              onClick={stopSpeaking}
-              className="p-1 rounded transition-colors text-white bg-red-500/80 hover:bg-red-600"
-              title="Stop speaking"
-            >
-              <VolumeX className="w-4 h-4" />
-            </button>
-          )}
-          
-          {/* Speech Toggle Button */}
-          <button
-            onClick={() => setSpeechEnabled(!speechEnabled)}
-            className={`p-1 rounded transition-colors ${
-              speechEnabled
-                ? "text-white bg-white/20"
-                : "text-white/60 hover:text-white/80"
-            }`}
-            title={
-              speechEnabled ? "Disable auto-speech" : "Enable auto-speech"
-            }
-          >
-            <Volume2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setIsMinimized(!isMinimized)}
-            className="text-white/80 hover:text-white p-1 rounded transition-colors"
-          >
-            <Minimize2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="text-white/80 hover:text-white p-1 rounded transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+      {renderHeader()}
 
-      {/* Chat Content */}
       {!isMinimized && (
         <>
-          {/* Voice Mode Indicator */}
-          {isVoiceMode && voiceModeActive && (
-            <div className="bg-green-50 dark:bg-green-900/20 border-b border-green-200 dark:border-green-800 px-4 py-2">
-              <div className="flex items-center justify-center space-x-2">
-                <div className={`w-2 h-2 rounded-full ${
-                  isListening ? 'bg-red-500 animate-pulse' : 
-                  isSpeaking ? 'bg-blue-500 animate-pulse' : 
-                  'bg-green-500'
-                }`}></div>
-                <span className="text-xs font-medium text-green-700 dark:text-green-300">
-                  {isListening ? "Listening..." : 
-                   isSpeaking ? "Speaking..." : 
-                   "Voice Mode - Hands-free conversation"}
-                </span>
-              </div>
-            </div>
-          )}
+          {/* Messages Area */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 chat-scroll">
+            {messages.map((message) => {
+              const isUser = message.sender === "user";
 
-          {/* Messages Container - Scrollable */}
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
-              <AnimatePresence>
-                {messages.map((message) => (
-                  <motion.div
-                    key={message.id}
-                    className={`flex ${
-                      message.sender === "user"
-                        ? "justify-end"
-                        : "justify-start"
-                    }`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div
-                      className={`flex items-start space-x-2 max-w-[85%] ${
-                        message.sender === "user"
-                          ? "flex-row-reverse space-x-reverse"
-                          : ""
-                      }`}
-                    >
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          message.sender === "user"
-                            ? "bg-purple-500"
-                            : "bg-gradient-to-r from-blue-500 to-purple-600"
-                        }`}
-                      >
-                        {message.sender === "user" ? (
-                          <User className="w-3 h-3 text-white" />
-                        ) : (
-                          <Bot className="w-3 h-3 text-white" />
-                        )}
+              if (isUser) {
+                return (
+                  <div key={message.id} className="flex justify-end">
+                    <div className="ml-auto max-w-[75%] sm:max-w-[65%]">
+                      <div className="px-3.5 py-2.5 rounded-2xl rounded-br-sm border border-purple-400/35 bg-purple-500/15 text-sm text-white leading-relaxed break-words">
+                        {message.text}
                       </div>
-                      <div className="flex-1">
-                        <div
-                          className={`p-3 rounded-lg text-sm break-words ${
-                            message.sender === "user"
-                              ? "bg-purple-500 text-white rounded-br-none"
-                              : "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-bl-none"
-                          }`}
-                        >
-                          {message.text}
-                        </div>
-                        <div className="flex items-center justify-between mt-1">
-                          <p className="text-xs text-gray-500 dark:text-gray-400 px-1">
-                            {message.timestamp}
-                          </p>
-                          {message.sender === "ai" && !isVoiceMode && (
-                            <button
-                              onClick={() => toggleSpeech(message.text)}
-                              className={`p-1 rounded transition-colors ${
-                                isSpeaking
-                                  ? "text-red-500 hover:text-red-600"
-                                  : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                              }`}
-                              title={
-                                isSpeaking
-                                  ? "Stop speaking"
-                                  : "Listen to this message"
-                              }
-                            >
-                              {isSpeaking ? (
-                                <VolumeX className="w-3 h-3" />
-                              ) : (
-                                <Volume2 className="w-3 h-3" />
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                      <p className="text-[11px] text-gray-500 tabular-nums text-right mt-1 px-1">
+                        {message.timestamp}
+                      </p>
                     </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                  </div>
+                );
+              }
 
-              {/* Typing Indicator */}
-              <AnimatePresence>
-                {isTyping && (
-                  <motion.div
-                    key="typing-indicator"
-                    className="flex justify-start"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                  >
-                    <div className="flex items-start space-x-2">
-                      <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                        <Bot className="w-3 h-3 text-white" />
-                      </div>
-                      <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-lg rounded-bl-none">
-                        <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                          <div
-                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                            style={{ animationDelay: "0.1s" }}
-                          ></div>
-                          <div
-                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                            style={{ animationDelay: "0.2s" }}
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Questions */}
-            {messages.length === 1 && !isVoiceMode && (
-              <div className="px-4 pb-2 border-t border-gray-100 dark:border-gray-700 pt-2">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                  Try these questions:
-                </p>
-                <div className="grid grid-cols-1 gap-1 max-h-20 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600">
-                  {quickQuestions.map((question, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setInputMessage(question)}
-                      className="text-left text-xs p-2 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-gray-700 dark:text-gray-300 truncate"
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Input Section - Fixed at bottom */}
-          {!isVoiceMode && (
-            <div className="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-              {/* Voice Input Indicator */}
-              <AnimatePresence>
-                {isListening && (
-                  <motion.div
-                    key="voice-indicator"
-                    className="mb-2 flex items-center justify-center space-x-2 text-red-500"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                  >
-                    <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                    <span className="text-xs font-medium">
-                      Listening...
+              // AI response: full width, directly on the background (no border, no bubble)
+              return (
+                <div key={message.id} className="w-full">
+                  <div className="text-sm text-gray-200 leading-relaxed break-words">
+                    {message.text}
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-[11px] text-gray-500 tabular-nums">
+                      {message.timestamp}
                     </span>
-                    <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <div className="flex space-x-2">
-                <div className="flex-1 relative">
-                  <input
-                    type="text"
-                    value={inputMessage}
-                    onChange={(e) => setInputMessage(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Ask about Udit or chat with me..."
-                    className="w-full p-2 pr-10 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm"
-                    disabled={isTyping}
-                  />
-
-                  {/* Voice Input Button */}
-                  {speechSupported && (
                     <button
-                      onClick={toggleListening}
-                      disabled={isTyping}
-                      className={`absolute right-2 top-1/2 transform -translate-y-1/2 p-1 rounded-full transition-all duration-200 ${
-                        isListening
-                          ? "text-red-500 bg-red-50 dark:bg-red-900/20"
-                          : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                      title={
-                        isListening ? "Stop listening" : "Start voice input"
+                      type="button"
+                      onClick={() => toggleSpeech(message.text)}
+                      aria-label={
+                        isSpeaking ? "Stop speaking" : "Read message aloud"
                       }
+                      className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                     >
-                      {isListening ? (
-                        <MicOff className="w-4 h-4" />
+                      {isSpeaking ? (
+                        <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
                       ) : (
-                        <Mic className="w-4 h-4" />
+                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
                     </button>
-                  )}
+                  </div>
                 </div>
+              );
+            })}
 
-                <motion.button
-                  onClick={handleSendMessage}
-                  disabled={!inputMessage.trim() || isTyping}
-                  aria-label="Send message"
-                  className="p-2 bg-gradient-to-r from-purple-500 to-blue-600 text-white rounded-lg hover:from-purple-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Send className="w-4 h-4" />
-                </motion.button>
+            {/* Typing Indicator */}
+            {isTyping && (
+              <div className="w-full flex items-center gap-1.5 py-1" aria-live="polite">
+                <span className="w-1.5 h-1.5 bg-purple-300 rounded-full animate-bounce" />
+                <span
+                  className="w-1.5 h-1.5 bg-purple-300 rounded-full animate-bounce"
+                  style={{ animationDelay: "0.12s" }}
+                />
+                <span
+                  className="w-1.5 h-1.5 bg-purple-300 rounded-full animate-bounce"
+                  style={{ animationDelay: "0.24s" }}
+                />
               </div>
-            </div>
-          )}
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Footer: Suggestion Popover + Input Bar */}
+          <div className="relative p-3 border-t border-white/10 bg-white/[0.02] shrink-0">
+            {/* Suggested Prompts Popover (toggled by + button) */}
+            <AnimatePresence>
+              {showPrompts && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.16 }}
+                  className="absolute bottom-full left-3 right-3 mb-2 rounded-xl border border-white/15 bg-[#0e0820]/95 backdrop-blur-xl p-2.5 shadow-2xl"
+                >
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/80 mb-2 px-1 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3" aria-hidden="true" />
+                    Suggested Prompts
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickQuestions.map((question) => (
+                      <button
+                        key={question}
+                        type="button"
+                        onClick={() => handlePromptClick(question)}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-gray-200 hover:text-white hover:border-purple-400/40 hover:bg-purple-500/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {isListening && (
+              <div className="mb-2 flex items-center justify-center gap-2 text-rose-300 text-xs font-medium">
+                <span className="w-1.5 h-1.5 bg-rose-400 rounded-full animate-pulse" />
+                Listening…
+              </div>
+            )}
+
+            <form onSubmit={handleFormSubmit} className="flex items-center gap-1.5">
+              {/* Plus button: toggle suggestion prompts */}
+              <button
+                type="button"
+                onClick={() => setShowPrompts((prev) => !prev)}
+                aria-label="Toggle suggested prompts"
+                aria-expanded={showPrompts}
+                title="Suggested prompts"
+                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
+                  showPrompts
+                    ? "bg-purple-500/20 border-purple-400/40 text-purple-200"
+                    : "bg-white/[0.04] border-white/10 text-gray-300 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <Plus
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    showPrompts ? "rotate-45" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {/* Text Input */}
+              <div className="flex-1 min-w-0">
+                <label htmlFor="chat-message-input" className="sr-only">
+                  Ask Marcos a question
+                </label>
+                <input
+                  id="chat-message-input"
+                  type="text"
+                  value={inputMessage}
+                  onChange={(e) => setInputMessage(e.target.value)}
+                  placeholder="Ask Marcos…"
+                  disabled={isTyping}
+                  className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm text-white placeholder-gray-400 transition-[border-color,box-shadow] duration-200 hover:border-white/20 focus-visible:border-purple-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/40 disabled:opacity-50"
+                />
+              </div>
+
+              {/* Dictation button (left of Send) */}
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  disabled={isTyping}
+                  aria-label={
+                    isListening ? "Stop voice typing" : "Voice typing"
+                  }
+                  title={isListening ? "Stop voice typing" : "Voice typing"}
+                  className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 disabled:opacity-50 ${
+                    isListening
+                      ? "bg-rose-500/20 border-rose-400/40 text-rose-300"
+                      : "bg-white/[0.04] border-white/10 text-gray-300 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  {isListening ? (
+                    <MicOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Mic className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+
+              {/* Send button */}
+              <button
+                type="submit"
+                disabled={!inputMessage.trim() || isTyping}
+                aria-label="Send message"
+                title="Send"
+                className="ios-glass-btn-primary w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              {/* Voice chat button (right of Send) */}
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleVoiceMode}
+                  aria-label="Start voice chat"
+                  title="Voice chat"
+                  className="w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] text-gray-300 hover:text-white hover:border-purple-400/40 hover:bg-purple-500/15 flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                >
+                  <AudioLines className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+            </form>
+          </div>
         </>
       )}
     </motion.div>
