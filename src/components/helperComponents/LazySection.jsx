@@ -13,7 +13,12 @@ export default function LazySection({
   useEffect(() => {
     if (isVisible) return;
 
-    const reveal = () => setIsVisible(true);
+    const reveal = () => {
+      setIsVisible(true);
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new CustomEvent("portfolio:section-mounted"));
+      });
+    };
 
     // Reveal immediately if URL hash targets a section or user clicks a nav link
     if (window.location.hash) {
