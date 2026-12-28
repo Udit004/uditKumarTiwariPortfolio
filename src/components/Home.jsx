@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Code2, ArrowUpRight, MessageSquare } from "lucide-react";
-import CustomTypeAnimation from "./CustomTypeAnimation";
+import SpecializationCalendar from "./SpecializationCalendar";
 
 /* ─────────────────────────────────────────
    Floating stat pill shown below the buttons
@@ -248,8 +248,8 @@ const Home = () => {
               </span>
             </h1>
 
-            {/* GSAP type animation */}
-            <CustomTypeAnimation />
+            {/* Desk-calendar specialization flip animation */}
+            <SpecializationCalendar />
 
             {/* Description */}
             <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
