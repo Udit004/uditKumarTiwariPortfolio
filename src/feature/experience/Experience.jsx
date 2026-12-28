@@ -1,123 +1,177 @@
-"use client"
-import React from "react";
-import { motion } from "framer-motion";
+"use client";
+
+import React, { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Plus } from "lucide-react";
 import { experienceData } from "./experienceData";
-import { Briefcase, Calendar, Award } from "lucide-react";
 import SectionHeader from "../../components/projectSection/SectionHeader";
 
 const Experience = () => {
   const experiences = experienceData;
+  const [openId, setOpenId] = useState(experiences[0]?.id ?? null);
+  const [hoveredId, setHoveredId] = useState(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const toggleItem = (id) => {
+    setOpenId((prev) => (prev === id ? null : id));
+  };
 
   return (
-    <section 
-      id="experience" 
-      className="section-perf section-cosmic-bg relative min-h-screen flex items-center justify-center text-white px-4 py-20 overflow-hidden"
+    <section
+      id="experience"
+      className="section-cosmic-bg relative min-h-screen flex items-center justify-center text-white px-4 sm:px-6 py-24 overflow-x-clip"
     >
-      {/* Background Video - COMMENTED OUT
-      <div className="absolute inset-0">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute top-0 left-0 w-full h-full object-cover opacity-20"
+      <div className="relative z-10 max-w-4xl w-full mx-auto">
+        <SectionHeader
+          eyebrow="CAREER"
+          title="My"
+          highlight="Experience"
+          subtitle="Where I have worked and what I have built"
+        />
+
+        <div
+          className="mt-12 border-t border-white/10"
+          onMouseLeave={() => setHoveredId(null)}
         >
-          <source src="/assets/purpleBackgroundAnimation.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/60 via-purple-900/40 to-slate-900/60" />
-      </div>
-      */}
+          {experiences.map((exp, index) => {
+            const isOpen = openId === exp.id;
+            const isHighlighted = hoveredId === exp.id || (hoveredId === null && isOpen);
+            const panelId = `experience-panel-${exp.id}`;
 
-      {/* Main Content Container */}
-      <div className="relative z-10 max-w-7xl w-full mx-auto">
-        <div className="p-6 sm:p-8 md:p-12">
-          {/* Section Header */}
-          <SectionHeader
-            eyebrow="CAREER"
-            title="My"
-            highlight="Experience"
-            subtitle="My journey in web development and continuous growth"
-          />
+            return (
+              <motion.div
+                key={exp.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{
+                  duration: 0.45,
+                  delay: index * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                onMouseEnter={() => {
+                  setHoveredId(exp.id);
+                  setOpenId(exp.id);
+                }}
+                className="relative border-b border-white/10"
+              >
+                {/* Gliding left accent bar */}
+                {isHighlighted && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="experience-active-bar"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 360, damping: 32 }
+                    }
+                    className="absolute left-0 top-3 bottom-3 w-0.5 rounded-full bg-purple-400"
+                  />
+                )}
 
-          {/* Experience Timeline */}
-          <div className="relative max-w-5xl mx-auto">
-            {/* Vertical Timeline Line */}
-            <div className="hidden md:block absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-purple-500 via-pink-500 to-cyan-500 opacity-30" />
-
-            <div className="space-y-8 md:space-y-12">
-              {experiences.map((exp, index) => (
-                <motion.div
-                  key={exp.id}
-                  initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative"
+                <button
+                  type="button"
+                  onClick={() => toggleItem(exp.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full text-left py-6 sm:py-7 pl-4 sm:pl-6 pr-2 flex items-center justify-between gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05020d] touch-manipulation"
                 >
-                  {/* Timeline Dot */}
-                  <div className="hidden md:flex absolute left-0 w-16 h-16 items-center justify-center">
-                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${exp.color} flex items-center justify-center shadow-lg border-4 border-slate-900`}>
-                      <Briefcase className="w-6 h-6 text-white" />
-                    </div>
+                  <div className="min-w-0">
+                    <h3 className="text-lg sm:text-2xl font-semibold tracking-tight text-white [text-wrap:balance]">
+                      {exp.role}
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-400 truncate">
+                      {exp.company}
+                    </p>
                   </div>
 
-                  {/* Experience Card */}
-                  <div className="md:ml-24 surface-card group relative overflow-hidden rounded-2xl hover:-translate-y-1">
-                    {/* Gradient glow on hover */}
-                    <div className={`pointer-events-none absolute -inset-0.5 bg-gradient-to-r ${exp.color} rounded-2xl blur opacity-0 group-hover:opacity-20 transition-opacity duration-300`} />
+                  <div className="flex items-center gap-4 sm:gap-6 shrink-0">
+                    <span className="font-mono text-xs sm:text-sm text-gray-400 tabular-nums">
+                      {exp.period}
+                    </span>
+                    <motion.span
+                      aria-hidden="true"
+                      animate={{ rotate: isOpen ? 45 : 0 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 320, damping: 24 }
+                      }
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-gray-300"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </motion.span>
+                  </div>
+                </button>
 
-                    <div className="relative rounded-2xl p-6 md:p-8">
-                      {/* Type Badge */}
-                      <div className="absolute top-4 right-4">
-                        <span className={`px-3 py-1.5 text-xs font-semibold rounded-full bg-gradient-to-r ${exp.color} text-white shadow-lg flex items-center gap-1`}>
-                          <Award className="w-3 h-3" />
-                          {exp.type}
-                        </span>
-                      </div>
-
-                      {/* Header */}
-                      <div className="mb-6 pr-24">
-                        <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-cyan-400 group-hover:bg-clip-text transition-all duration-300">
-                          {exp.role}
-                        </h3>
-                        <p className="text-base sm:text-lg font-medium text-gray-300 mb-2">
-                          {exp.company}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { height: 0, opacity: 0 }
+                      }
+                      animate={
+                        prefersReducedMotion
+                          ? { opacity: 1 }
+                          : { height: "auto", opacity: 1 }
+                      }
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { height: 0, opacity: 0 }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0.15 }
+                          : {
+                              height: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+                              opacity: { duration: 0.25, ease: "easeOut" },
+                            }
+                      }
+                      className="overflow-hidden"
+                    >
+                      <div className="pl-4 sm:pl-6 pr-4 pb-7 max-w-2xl">
+                        <p className="text-sm sm:text-base text-gray-300 leading-relaxed mb-4">
+                          {exp.description}
                         </p>
-                        <p className="text-sm text-gray-400 flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          {exp.period}
-                        </p>
-                      </div>
 
-                      {/* Description */}
-                      <p className="text-gray-300 mb-6 leading-relaxed">
-                        {exp.description}
-                      </p>
-
-                      {/* Highlights */}
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">
-                          Key Highlights
-                        </h4>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <ul className="space-y-2">
                           {exp.highlights.map((highlight, idx) => (
-                            <li 
+                            <motion.li
                               key={idx}
-                              className="flex items-start gap-2 text-sm text-gray-400"
+                              initial={
+                                prefersReducedMotion
+                                  ? false
+                                  : { opacity: 0, x: -8 }
+                              }
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{
+                                duration: 0.25,
+                                delay: idx * 0.04,
+                                ease: "easeOut",
+                              }}
+                              className="flex items-start gap-3 text-sm text-gray-400"
                             >
-                              <div className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${exp.color} mt-2 flex-shrink-0`} />
+                              <span
+                                aria-hidden="true"
+                                className="text-purple-400/80 select-none"
+                              >
+                                —
+                              </span>
                               <span className="leading-relaxed">{highlight}</span>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
                       </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
