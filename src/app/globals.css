@@ -341,12 +341,3 @@
   background: rgba(22, 15, 42, 0.85);
   border-color: rgba(168, 85, 247, 0.28);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}

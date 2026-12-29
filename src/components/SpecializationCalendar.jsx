@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 export const DEFAULT_SPECIALIZATIONS = [
   "Full Stack Developer",
@@ -23,21 +23,20 @@ export default function SpecializationCalendar({
   className = "",
 }) {
   const [index, setIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
   const grainId = useId();
 
   const total = items.length;
   const nextIndex = (index + 1) % total;
 
   useEffect(() => {
-    if (prefersReducedMotion || total <= 1) return;
+    if (total <= 1) return;
 
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % total);
     }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [intervalMs, prefersReducedMotion, total]);
+  }, [intervalMs, total]);
 
   const currentText = items[index] || "";
   const nextText = items[nextIndex] || "";
@@ -130,32 +129,16 @@ export default function SpecializationCalendar({
         <AnimatePresence initial={false}>
           <motion.div
             key={index}
-            initial={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { rotateX: 0, opacity: 1 }
-            }
-            animate={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { rotateX: 0, opacity: 1 }
-            }
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : {
-                    rotateX: 112,
-                    opacity: 0,
-                  }
-            }
-            transition={
-              prefersReducedMotion
-                ? { duration: 0.2 }
-                : {
-                    rotateX: { duration: 1.15, ease: [0.22, 0.8, 0.25, 1] },
-                    opacity: { duration: 0.65, delay: 0.45, ease: "easeIn" },
-                  }
-            }
+            initial={{ rotateX: 0, opacity: 1 }}
+            animate={{ rotateX: 0, opacity: 1 }}
+            exit={{
+              rotateX: 112,
+              opacity: 0,
+            }}
+            transition={{
+              rotateX: { duration: 1.15, ease: [0.22, 0.8, 0.25, 1] },
+              opacity: { duration: 0.65, delay: 0.45, ease: "easeIn" },
+            }}
             style={{
               transformOrigin: "top center",
               backfaceVisibility: "hidden",

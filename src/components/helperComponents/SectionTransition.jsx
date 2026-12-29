@@ -74,12 +74,6 @@ export default function SectionTransition({
     const stageEl = stageRef.current;
     if (!stageEl || isHero) return;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) return;
-
     const isMobile = window.innerWidth < 768;
     const prevStage = stageEl.previousElementSibling;
     const prevInner = prevStage?.querySelector("[data-section-inner]");

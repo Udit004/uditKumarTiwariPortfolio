@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { experienceData } from "./experienceData";
 import SectionHeader from "../../components/projectSection/SectionHeader";
@@ -10,7 +10,7 @@ const Experience = () => {
   const experiences = experienceData;
   const [openId, setOpenId] = useState(experiences[0]?.id ?? null);
   const [hoveredId, setHoveredId] = useState(null);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = false;
 
   const toggleItem = (id) => {
     setOpenId((prev) => (prev === id ? null : id));

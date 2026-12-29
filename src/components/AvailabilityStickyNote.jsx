@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 
 /**
  * Tactile sticky-note availability badge pinned to the hero section.
@@ -16,24 +16,20 @@ export default function AvailabilityStickyNote({
   tiltDelayMs = 1100,
   className = "",
 }) {
-  const prefersReducedMotion = useReducedMotion();
   const grainId = useId();
   const [isTilted, setIsTilted] = useState(false);
   const [hasFallen, setHasFallen] = useState(false);
 
   // Settle from straight -> tilted shortly after page load
   useEffect(() => {
-    if (prefersReducedMotion) return;
     const timer = window.setTimeout(() => {
       setIsTilted(true);
     }, tiltDelayMs);
     return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion, tiltDelayMs]);
+  }, [tiltDelayMs]);
 
   // Fall down when the hero section nears its end on scroll; re-attach if scrolled back
   useEffect(() => {
-    if (prefersReducedMotion) return;
-
     const getSection = () =>
       sectionRef?.current || document.getElementById("home");
 
@@ -63,15 +59,13 @@ export default function AvailabilityStickyNote({
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [prefersReducedMotion, sectionRef]);
+  }, [sectionRef]);
 
-  const noteAnimate = prefersReducedMotion
-    ? { rotate: -2.5, x: 0, y: 0, opacity: 1 }
-    : hasFallen
-      ? { rotate: 18, x: 16, y: 240, opacity: 0 }
-      : isTilted
-        ? { rotate: -2.5, x: 0, y: 0, opacity: 1 }
-        : { rotate: 0, x: 0, y: 0, opacity: 1 };
+  const noteAnimate = hasFallen
+    ? { rotate: 18, x: 16, y: 240, opacity: 0 }
+    : isTilted
+      ? { rotate: -2.5, x: 0, y: 0, opacity: 1 }
+      : { rotate: 0, x: 0, y: 0, opacity: 1 };
 
   const noteTransition = hasFallen
     ? { duration: 0.75, ease: [0.4, 0, 0.85, 0.6] }
@@ -98,10 +92,10 @@ export default function AvailabilityStickyNote({
 
       {/* Animated Sticky Note Paper */}
       <motion.div
-        initial={prefersReducedMotion ? false : { rotate: 0, x: 0, y: 0, opacity: 1 }}
+        initial={{ rotate: 0, x: 0, y: 0, opacity: 1 }}
         animate={noteAnimate}
         whileHover={
-          prefersReducedMotion || hasFallen
+          hasFallen
             ? undefined
             : { rotate: -0.8, y: -2, scale: 1.02 }
         }

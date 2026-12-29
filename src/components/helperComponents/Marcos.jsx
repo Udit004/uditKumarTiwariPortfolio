@@ -161,9 +161,6 @@ const Marcos = forwardRef(function Marcos(
   // INCREASED FREQUENCY: Idle gesture loop every 6.5 seconds with prominent pointLeft prioritization
   useEffect(() => {
     if (forcedAnimation || isHovered) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
 
     // Pattern deliberately repeats pointLeft frequently so visitors are regularly guided toward site content
     const gestures = ["pointLeft", "lookLeft", "pointLeft", "lookUp", "pointLeft", "wink"];

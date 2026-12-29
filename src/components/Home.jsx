@@ -29,12 +29,8 @@ const Home = () => {
   const glowDotsRef = useRef([]);
 
   useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Skip heavy per-frame JS particle animation on reduced motion or mobile viewports
-    if (prefersReducedMotion || window.innerWidth < 768) return;
+    // Skip heavy per-frame JS particle animation on mobile viewports
+    if (typeof window === "undefined" || window.innerWidth < 768) return;
 
     const container = portraitRef.current;
     if (!container) return;

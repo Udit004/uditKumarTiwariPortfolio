@@ -73,7 +73,7 @@ function SplitFlapChar({ targetChar, charIndex, cycleKey, reducedMotion }) {
       />
       <span
         key={flipTick}
-        className="relative z-0 leading-none animate-[flap-tick_90ms_ease-out] motion-reduce:animate-none"
+        className="relative z-0 leading-none animate-[flap-tick_90ms_ease-out]"
       >
         {displayChar}
       </span>
@@ -83,26 +83,15 @@ function SplitFlapChar({ targetChar, charIndex, cycleKey, reducedMotion }) {
 
 export default function CustomTypeAnimation() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = false;
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-
-    const onChange = (e) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-
-    if (mq.matches) {
-      return () => mq.removeEventListener("change", onChange);
-    }
-
     const timer = window.setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % TEXTS.length);
     }, 4200);
 
     return () => {
       window.clearInterval(timer);
-      mq.removeEventListener("change", onChange);
     };
   }, []);
 

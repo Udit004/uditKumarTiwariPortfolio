@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -195,7 +194,7 @@ function CertificateRow({
 const CertificatesClient = ({ certificates }) => {
   const [fullscreenIndex, setFullscreenIndex] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = false;
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
