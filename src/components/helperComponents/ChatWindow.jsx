@@ -116,7 +116,7 @@ const ChatWindow = ({
           <h3 className="font-heading text-white font-semibold text-sm tracking-tight">
             Marcos AI
           </h3>
-          <span
+          {/* <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
               isTyping
                 ? "border-purple-400/35 bg-purple-500/15 text-purple-200"
@@ -129,7 +129,7 @@ const ChatWindow = ({
               }`}
             />
             {isTyping ? "Streaming" : "Online"}
-          </span>
+          </span> */}
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Code2, ArrowUpRight, MessageSquare } from "lucide-react";
 import SpecializationCalendar from "./SpecializationCalendar";
+import AvailabilityStickyNote from "./AvailabilityStickyNote";
 
 /* ─────────────────────────────────────────
    Floating stat pill shown below the buttons
@@ -22,6 +23,7 @@ const StatPill = ({ icon: Icon, value, label, color }) => (
    Main Hero
 ───────────────────────────────────────── */
 const Home = () => {
+  const heroRef = useRef(null);
   const portraitRef = useRef(null);
   const leftRef = useRef(null);
   const glowDotsRef = useRef([]);
@@ -168,6 +170,7 @@ const Home = () => {
 
   return (
     <section
+      ref={heroRef}
       id="home"
       className="relative min-h-screen overflow-hidden"
       style={{
@@ -227,11 +230,8 @@ const Home = () => {
           {/* ──────── LEFT CONTENT ──────── */}
           <div ref={leftRef} className="flex flex-col items-start">
 
-            {/* Availability Badge */}
-            <div className="ios-glass-pill inline-flex items-center gap-2.5 px-4 py-2 text-purple-200 text-sm font-medium mb-6">
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              Available for Opportunities
-            </div>
+            {/* Availability Sticky Note */}
+            <AvailabilityStickyNote sectionRef={heroRef} />
 
             {/* Hi, I'm Udit Kumar Tiwari */}
             <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight mb-2">
