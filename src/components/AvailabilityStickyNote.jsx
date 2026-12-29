@@ -46,8 +46,8 @@ export default function AvailabilityStickyNote({
       const vh = window.innerHeight || 800;
 
       setHasFallen((prev) => {
-        if (!prev && rect.bottom <= vh * 0.42) return true;
-        if (prev && rect.bottom > vh * 0.52) return false;
+        if (!prev && (rect.top <= -70 || rect.bottom <= vh * 0.88)) return true;
+        if (prev && rect.top > -25 && rect.bottom > vh * 0.92) return false;
         return prev;
       });
     };
@@ -68,7 +68,7 @@ export default function AvailabilityStickyNote({
   const noteAnimate = prefersReducedMotion
     ? { rotate: -2.5, x: 0, y: 0, opacity: 1 }
     : hasFallen
-      ? { rotate: 16, x: 14, y: 210, opacity: 0 }
+      ? { rotate: 18, x: 16, y: 240, opacity: 0 }
       : isTilted
         ? { rotate: -2.5, x: 0, y: 0, opacity: 1 }
         : { rotate: 0, x: 0, y: 0, opacity: 1 };

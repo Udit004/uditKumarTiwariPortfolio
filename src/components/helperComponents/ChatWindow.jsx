@@ -1,6 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useDragControls, useMotionValue } from "framer-motion";
 import {
   X,
   Minus,
@@ -47,6 +47,45 @@ const ChatWindow = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPrompts, setShowPrompts] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState(null);
+  const [dragConstraints, setDragConstraints] = useState({
+    top: -400,
+    bottom: 12,
+    left: -600,
+    right: 12,
+  });
+
+  const windowRef = useRef(null);
+  const dragControls = useDragControls();
+  const dragX = useMotionValue(0);
+  const dragY = useMotionValue(0);
+
+  const updateDragConstraints = () => {
+    if (typeof window === "undefined" || !windowRef.current) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = windowRef.current.offsetWidth || 400;
+    const height = windowRef.current.offsetHeight || 520;
+    const edgeOffset = vw >= 640 ? 24 : 16; // matches bottom-4/6 right-4/6
+    const padding = 8;
+
+    setDragConstraints({
+      top: -Math.max(0, vh - height - edgeOffset - padding),
+      bottom: Math.max(0, edgeOffset - padding),
+      left: -Math.max(0, vw - width - edgeOffset - padding),
+      right: Math.max(0, edgeOffset - padding),
+    });
+  };
+
+  useEffect(() => {
+    if (isFullscreen) {
+      dragX.set(0);
+      dragY.set(0);
+      return;
+    }
+    updateDragConstraints();
+    window.addEventListener("resize", updateDragConstraints);
+    return () => window.removeEventListener("resize", updateDragConstraints);
+  }, [isFullscreen, isMinimized, isVoiceMode, voiceModeActive, dragX, dragY]);
 
   const handleCopyMessage = async (id, text) => {
     try {
@@ -107,7 +146,17 @@ const ChatWindow = ({
   const shellClasses = `fixed z-50 rounded-2xl border border-white/15 bg-[#090516]/95 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.75),0_0_40px_rgba(168,85,247,0.12)] overflow-hidden flex flex-col ${containerSizeClasses}`;
 
   const renderHeader = () => (
-    <div className="px-4 py-3 border-b border-white/10 bg-white/[0.025] flex items-center justify-between shrink-0">
+    <div
+      onPointerDown={(e) => {
+        if (isFullscreen) return;
+        if (e.target.closest("button")) return;
+        updateDragConstraints();
+        dragControls.start(e);
+      }}
+      className={`px-4 py-3 border-b border-white/10 bg-white/[0.025] flex items-center justify-between shrink-0 select-none ${
+        isFullscreen ? "" : "cursor-grab active:cursor-grabbing"
+      }`}
+    >
       <div className="flex items-center gap-2.5">
         <div className="w-7 h-7 rounded-lg border border-purple-400/30 bg-purple-500/15 flex items-center justify-center text-purple-300">
           <Bot className="w-4 h-4" aria-hidden="true" />
@@ -175,13 +224,21 @@ const ChatWindow = ({
   if (isVoiceMode && voiceModeActive && !isMinimized) {
     return (
       <motion.div
+        ref={windowRef}
         key="voice-mode-ui"
         role="dialog"
         aria-label="Marcos AI Voice Assistant"
         className={shellClasses}
-        initial={{ scale: 0.94, y: 24, opacity: 0 }}
-        animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0.94, y: 24, opacity: 0 }}
+        style={{ x: dragX, y: dragY }}
+        drag={!isFullscreen}
+        dragListener={false}
+        dragControls={dragControls}
+        dragConstraints={dragConstraints}
+        dragMomentum={false}
+        dragElastic={0.08}
+        initial={{ scale: 0.94, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.94, opacity: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
       >
         {renderHeader()}
@@ -287,13 +344,21 @@ const ChatWindow = ({
   // ── Standard Chat UI ──
   return (
     <motion.div
+      ref={windowRef}
       key="chatbot-window"
       role="dialog"
       aria-label="Marcos AI Chat"
       className={shellClasses}
-      initial={{ scale: 0.94, y: 24, opacity: 0 }}
-      animate={{ scale: 1, y: 0, opacity: 1 }}
-      exit={{ scale: 0.94, y: 24, opacity: 0 }}
+      style={{ x: dragX, y: dragY }}
+      drag={!isFullscreen}
+      dragListener={false}
+      dragControls={dragControls}
+      dragConstraints={dragConstraints}
+      dragMomentum={false}
+      dragElastic={0.08}
+      initial={{ scale: 0.94, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 0.94, opacity: 0 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
     >
       {renderHeader()}
