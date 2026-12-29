@@ -15,7 +15,10 @@ import {
   Bot,
   Plus,
   Sparkles,
+  Copy,
+  Check,
 } from "lucide-react";
+import ChatMarkdown from "./ChatMarkdown";
 
 const ChatWindow = ({
   isMinimized,
@@ -43,6 +46,19 @@ const ChatWindow = ({
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPrompts, setShowPrompts] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState(null);
+
+  const handleCopyMessage = async (id, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMessageId(id);
+      setTimeout(() => {
+        setCopiedMessageId((prev) => (prev === id ? null : prev));
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   // Close prompts first on Escape, otherwise close chat
   useEffect(() => {
@@ -91,10 +107,31 @@ const ChatWindow = ({
   const shellClasses = `fixed z-50 rounded-2xl border border-white/15 bg-[#090516]/95 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.75),0_0_40px_rgba(168,85,247,0.12)] overflow-hidden flex flex-col ${containerSizeClasses}`;
 
   const renderHeader = () => (
-    <div className="px-4 py-3 border-b border-white/10 bg-white/[0.02] flex items-center justify-between shrink-0">
-      <h3 className="text-white font-semibold text-sm tracking-tight">
-        Marcos AI
-      </h3>
+    <div className="px-4 py-3 border-b border-white/10 bg-white/[0.025] flex items-center justify-between shrink-0">
+      <div className="flex items-center gap-2.5">
+        <div className="w-7 h-7 rounded-lg border border-purple-400/30 bg-purple-500/15 flex items-center justify-center text-purple-300">
+          <Bot className="w-4 h-4" aria-hidden="true" />
+        </div>
+        <div className="flex items-center gap-2">
+          <h3 className="font-heading text-white font-semibold text-sm tracking-tight">
+            Marcos AI
+          </h3>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+              isTyping
+                ? "border-purple-400/35 bg-purple-500/15 text-purple-200"
+                : "border-emerald-400/25 bg-emerald-500/10 text-emerald-300"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isTyping ? "bg-purple-400 animate-pulse" : "bg-emerald-400"
+              }`}
+            />
+            {isTyping ? "Streaming" : "Online"}
+          </span>
+        </div>
+      </div>
 
       <div className="flex items-center gap-1">
         <button
@@ -187,7 +224,7 @@ const ChatWindow = ({
             )}
           </div>
 
-          <h4 className="text-lg font-semibold text-white mb-1">
+          <h4 className="font-heading text-lg font-semibold tracking-tight text-white mb-1">
             {isListening
               ? "I'm listening…"
               : isSpeaking
@@ -271,11 +308,11 @@ const ChatWindow = ({
               if (isUser) {
                 return (
                   <div key={message.id} className="flex justify-end">
-                    <div className="ml-auto max-w-[75%] sm:max-w-[65%]">
-                      <div className="px-3.5 py-2.5 rounded-2xl rounded-br-sm border border-purple-400/35 bg-purple-500/15 text-sm text-white leading-relaxed break-words">
+                    <div className="ml-auto max-w-[78%] sm:max-w-[68%]">
+                      <div className="px-3.5 py-2.5 rounded-2xl rounded-br-sm border border-purple-400/35 bg-purple-500/15 text-[13.5px] font-sans text-white leading-relaxed break-words">
                         {message.text}
                       </div>
-                      <p className="text-[11px] text-gray-500 tabular-nums text-right mt-1 px-1">
+                      <p className="text-[10.5px] font-mono text-gray-500 tabular-nums text-right mt-1 px-1">
                         {message.timestamp}
                       </p>
                     </div>
@@ -289,35 +326,51 @@ const ChatWindow = ({
 
               // AI response: full width, directly on the background (no border, no bubble)
               return (
-                <div key={message.id} className="w-full">
-                  <div className="text-sm text-gray-200 leading-relaxed break-words whitespace-pre-wrap">
-                    {message.text}
-                    {message.isStreaming && (
-                      <span
-                        className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-purple-400/80 animate-pulse rounded-sm"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
+                <div key={message.id} className="w-full group">
+                  <ChatMarkdown
+                    content={message.text}
+                    isStreaming={Boolean(message.isStreaming)}
+                  />
                   {!message.isStreaming && (
-                    <div className="flex items-center justify-between mt-1.5">
-                      <span className="text-[11px] text-gray-500 tabular-nums">
+                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-white/[0.05]">
+                      <span className="text-[10.5px] font-mono text-gray-500 tabular-nums">
                         {message.timestamp}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => toggleSpeech(message.text)}
-                        aria-label={
-                          isSpeaking ? "Stop speaking" : "Read message aloud"
-                        }
-                        className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
-                      >
-                        {isSpeaking ? (
-                          <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        )}
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyMessage(message.id, message.text)
+                          }
+                          aria-label="Copy response"
+                          title="Copy response"
+                          className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                        >
+                          {copiedMessageId === message.id ? (
+                            <Check
+                              className="w-3.5 h-3.5 text-emerald-400"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleSpeech(message.text)}
+                          aria-label={
+                            isSpeaking ? "Stop speaking" : "Read message aloud"
+                          }
+                          title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                          className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                        >
+                          {isSpeaking ? (
+                            <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -353,7 +406,7 @@ const ChatWindow = ({
                   transition={{ duration: 0.16 }}
                   className="absolute bottom-full left-3 right-3 mb-2 rounded-xl border border-white/15 bg-[#0e0820]/95 backdrop-blur-xl p-2.5 shadow-2xl"
                 >
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-purple-300/80 mb-2 px-1 flex items-center gap-1.5">
+                  <p className="text-[10.5px] font-mono font-medium uppercase tracking-wider text-purple-300/80 mb-2 px-1 flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3" aria-hidden="true" />
                     Suggested Prompts
                   </p>
