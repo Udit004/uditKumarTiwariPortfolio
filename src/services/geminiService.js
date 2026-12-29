@@ -1,7 +1,7 @@
 // Backend API Service for Chatbot
 // This service communicates with the Node.js backend deployed on Render
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://ai-agent-backend-qvxn.onrender.com';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://ai-agent-backend-qvxn.onrender.com';
 
 /**
  * Generate AI response by calling the backend API

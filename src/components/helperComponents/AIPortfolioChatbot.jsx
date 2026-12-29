@@ -1,6 +1,7 @@
 "use client"
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { io } from "socket.io-client";
 import Marcos from "./Marcos";
 
 // Import components
@@ -8,6 +9,7 @@ import ChatWindow from "./ChatWindow";
 import VoiceModeManager from "../../hooks/VoiceModeManager";
 import SpeechManager from "../../hooks/SpeechManager";
 import { ragService } from "../../services/ragService";
+import { API_BASE_URL, generateAIResponse } from "../../services/geminiService";
 
 const AIPortfolioChatbot = ({ initialOpen = false }) => {
   // Main state management
@@ -53,6 +55,12 @@ const AIPortfolioChatbot = ({ initialOpen = false }) => {
   const currentUtteranceRef = useRef(null);
   const voiceModeTimeoutRef = useRef(null);
   const isProcessingVoiceRef = useRef(false);
+  const socketRef = useRef(null);
+  const activeRequestRef = useRef(null);
+  const isStreamingRef = useRef(false);
+  const speechEnabledRef = useRef(speechEnabled);
+  const isVoiceModeRef = useRef(isVoiceMode);
+  const speechManagerRef = useRef(null);
 
   // Custom hooks for voice functionality
   const voiceModeManager = VoiceModeManager({
@@ -85,6 +93,10 @@ const AIPortfolioChatbot = ({ initialOpen = false }) => {
     isProcessingVoiceRef,
     startVoiceModeListening: voiceModeManager.startVoiceModeListening,
   });
+
+  speechEnabledRef.current = speechEnabled;
+  isVoiceModeRef.current = isVoiceMode;
+  speechManagerRef.current = speechManager;
 
   // Initialize speech recognition
   useEffect(() => {
@@ -184,76 +196,241 @@ const AIPortfolioChatbot = ({ initialOpen = false }) => {
     initializeRAG();
   }, []);
 
+  const fallbackToRest = useCallback(async (messageText, requestId) => {
+    try {
+      const responseText = await generateAIResponse(messageText);
+
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.requestId === requestId
+            ? { ...msg, text: responseText, isStreaming: false }
+            : msg
+        )
+      );
+      setIsTyping(false);
+      isStreamingRef.current = false;
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current = null;
+      }
+
+      if (responseText && (speechEnabledRef.current || isVoiceModeRef.current)) {
+        speechManagerRef.current?.speakText(responseText);
+      }
+    } catch (error) {
+      console.error("Error generating fallback response:", error);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.requestId === requestId
+            ? {
+                ...msg,
+                text: "I'm having trouble processing that right now. Could you try rephrasing your question?",
+                isStreaming: false,
+              }
+            : msg
+        )
+      );
+      setIsTyping(false);
+      isStreamingRef.current = false;
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current = null;
+      }
+    }
+  }, []);
+
+  // Initialize Socket.IO connection for real-time streaming
+  useEffect(() => {
+    const socket = io(API_BASE_URL, {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    });
+    socketRef.current = socket;
+
+    const handleConnectError = () => {
+      const active = activeRequestRef.current;
+      if (active && !active.settled && !active.hasReceivedChunk) {
+        active.settled = true;
+        fallbackToRest(active.message, active.requestId);
+      }
+    };
+
+    const handleDisconnect = () => {
+      const active = activeRequestRef.current;
+      if (!active || active.settled) return;
+
+      active.settled = true;
+      if (!active.hasReceivedChunk) {
+        fallbackToRest(active.message, active.requestId);
+      } else {
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.requestId === active.requestId
+              ? { ...msg, isStreaming: false }
+              : msg
+          )
+        );
+        setIsTyping(false);
+        isStreamingRef.current = false;
+        activeRequestRef.current = null;
+      }
+    };
+
+    const handleChatStart = ({ requestId } = {}) => {
+      if (!requestId) return;
+      setIsTyping(true);
+      isStreamingRef.current = true;
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.requestId === requestId ? { ...msg, isStreaming: true } : msg
+        )
+      );
+    };
+
+    const handleChatChunk = ({ requestId, chunk } = {}) => {
+      if (!requestId || typeof chunk !== "string") return;
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current.hasReceivedChunk = true;
+      }
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.requestId === requestId
+            ? { ...msg, text: `${msg.text}${chunk}`, isStreaming: true }
+            : msg
+        )
+      );
+    };
+
+    const handleChatDone = ({ requestId, response } = {}) => {
+      if (!requestId) return;
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current.settled = true;
+        activeRequestRef.current = null;
+      }
+
+      let finalText = typeof response === "string" ? response : "";
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (msg.requestId !== requestId) return msg;
+          const resolvedText = finalText || msg.text;
+          finalText = resolvedText;
+          return { ...msg, text: resolvedText, isStreaming: false };
+        })
+      );
+      setIsTyping(false);
+      isStreamingRef.current = false;
+
+      if (finalText && (speechEnabledRef.current || isVoiceModeRef.current)) {
+        speechManagerRef.current?.speakText(finalText);
+      }
+    };
+
+    const handleChatError = ({ requestId, error, response } = {}) => {
+      if (!requestId) return;
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current.settled = true;
+        activeRequestRef.current = null;
+      }
+
+      const errorText =
+        response ||
+        error ||
+        "I'm having trouble processing that right now. Could you try rephrasing your question?";
+
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.requestId === requestId
+            ? { ...msg, text: errorText, isStreaming: false }
+            : msg
+        )
+      );
+      setIsTyping(false);
+      isStreamingRef.current = false;
+    };
+
+    socket.on("connect_error", handleConnectError);
+    socket.on("disconnect", handleDisconnect);
+    socket.on("chat:start", handleChatStart);
+    socket.on("chat:chunk", handleChatChunk);
+    socket.on("chat:done", handleChatDone);
+    socket.on("chat:error", handleChatError);
+
+    return () => {
+      socket.off("connect_error", handleConnectError);
+      socket.off("disconnect", handleDisconnect);
+      socket.off("chat:start", handleChatStart);
+      socket.off("chat:chunk", handleChatChunk);
+      socket.off("chat:done", handleChatDone);
+      socket.off("chat:error", handleChatError);
+      socket.disconnect();
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
+    };
+  }, [fallbackToRest]);
+
   // Auto-scroll to bottom
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: isStreamingRef.current ? "auto" : "smooth",
+    });
   };
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  // Updated handleSendMessage to use RAG
   const handleSendMessage = async (messageText = null) => {
-    const textToSend = messageText || inputMessage;
-    if (!textToSend.trim()) return;
+    if (isTyping || isStreamingRef.current) return;
+
+    const rawText = messageText ?? inputMessage;
+    const textToSend = rawText.trim();
+    if (!textToSend) return;
+
+    const requestId =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
     const userMessage = {
       id: Date.now(),
       text: textToSend,
       sender: "user",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const aiPlaceholder = {
+      id: requestId,
+      requestId,
+      text: "",
+      sender: "ai",
+      timestamp,
+      isStreaming: true,
+    };
+
+    setMessages((prev) => [...prev, userMessage, aiPlaceholder]);
     if (!messageText) setInputMessage("");
     setIsTyping(true);
+    isStreamingRef.current = true;
+    activeRequestRef.current = {
+      requestId,
+      message: textToSend,
+      hasReceivedChunk: false,
+      settled: false,
+    };
 
-    try {
-      // Use RAG service instead of direct Gemini API
-      const result = await ragService.generateEnhancedResponse(textToSend);
-
-      const responseDelay = isVoiceMode ? 300 : 800;
-
-      setTimeout(() => {
-        const aiMessage = {
-          id: Date.now() + 1,
-          text: result.response,
-          sender: "ai",
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          usedRAG: result.usedRAG, // Track if RAG was used
-          sources: result.sources, // Store relevant sources
-        };
-
-        setMessages((prev) => [...prev, aiMessage]);
-        setIsTyping(false);
-
-        // Speech functionality
-        if (speechEnabled || isVoiceMode) {
-          speechManager.speakText(result.response);
-        }
-      }, responseDelay);
-    } catch (error) {
-      console.error("Error generating response:", error);
-      setIsTyping(false);
-
-      const errorMessage = {
-        id: Date.now() + 1,
-        text: "I'm having trouble processing that right now. Could you try rephrasing your question?",
-        sender: "ai",
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-      setMessages((prev) => [...prev, errorMessage]);
+    const socket = socketRef.current;
+    if (socket && socket.connected) {
+      socket.emit("chat:message", { message: textToSend, requestId });
+      return;
     }
+
+    // Automatic REST fallback when socket is disconnected or unavailable
+    activeRequestRef.current.settled = true;
+    await fallbackToRest(textToSend, requestId);
   };
 
   const handleKeyPress = (e) => {

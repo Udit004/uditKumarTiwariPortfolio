@@ -67,6 +67,7 @@ const ChatWindow = ({
   };
 
   const handlePromptClick = (question) => {
+    if (isTyping) return;
     setShowPrompts(false);
     handleSendMessage(question);
   };
@@ -282,37 +283,49 @@ const ChatWindow = ({
                 );
               }
 
+              if (message.isStreaming && !message.text) {
+                return null;
+              }
+
               // AI response: full width, directly on the background (no border, no bubble)
               return (
                 <div key={message.id} className="w-full">
-                  <div className="text-sm text-gray-200 leading-relaxed break-words">
+                  <div className="text-sm text-gray-200 leading-relaxed break-words whitespace-pre-wrap">
                     {message.text}
+                    {message.isStreaming && (
+                      <span
+                        className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-purple-400/80 animate-pulse rounded-sm"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
-                  <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-[11px] text-gray-500 tabular-nums">
-                      {message.timestamp}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => toggleSpeech(message.text)}
-                      aria-label={
-                        isSpeaking ? "Stop speaking" : "Read message aloud"
-                      }
-                      className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
-                    >
-                      {isSpeaking ? (
-                        <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
+                  {!message.isStreaming && (
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-[11px] text-gray-500 tabular-nums">
+                        {message.timestamp}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleSpeech(message.text)}
+                        aria-label={
+                          isSpeaking ? "Stop speaking" : "Read message aloud"
+                        }
+                        className="p-1 rounded text-gray-500 hover:text-purple-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                      >
+                        {isSpeaking ? (
+                          <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}
 
             {/* Typing Indicator */}
-            {isTyping && (
+            {isTyping && !messages.some((m) => m.isStreaming && m.text) && (
               <div className="w-full flex items-center gap-1.5 py-1" aria-live="polite">
                 <span className="w-1.5 h-1.5 bg-purple-300 rounded-full animate-bounce" />
                 <span
@@ -349,8 +362,9 @@ const ChatWindow = ({
                       <button
                         key={question}
                         type="button"
+                        disabled={isTyping}
                         onClick={() => handlePromptClick(question)}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-gray-200 hover:text-white hover:border-purple-400/40 hover:bg-purple-500/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-gray-200 hover:text-white hover:border-purple-400/40 hover:bg-purple-500/15 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                       >
                         {question}
                       </button>
