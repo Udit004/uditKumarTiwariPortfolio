@@ -85,9 +85,7 @@ const Page = () => {
           accent="via-indigo-400/80"
           zIndex={4}
         >
-          <LazySection id="experience" minHeight="800px">
-            <Experience />
-          </LazySection>
+          <Experience />
         </SectionTransition>
 
         <SectionTransition

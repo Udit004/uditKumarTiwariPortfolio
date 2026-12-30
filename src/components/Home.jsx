@@ -224,13 +224,13 @@ const Home = () => {
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
           {/* ──────── LEFT CONTENT ──────── */}
-          <div ref={leftRef} className="flex flex-col items-start">
+          <div ref={leftRef} className="relative flex flex-col items-start">
 
-            {/* Availability Sticky Note */}
+            {/* Availability Sticky Note (z-0 so it falls behind the hero text below) */}
             <AvailabilityStickyNote sectionRef={heroRef} />
 
             {/* Hi, I'm Udit Kumar Tiwari */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight mb-2">
+            <h1 className="relative z-10 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight tracking-tight mb-2">
               <span className="block text-2xl sm:text-3xl lg:text-4xl text-gray-300 font-medium mb-1">
                 Hi, I&apos;m
               </span>
@@ -245,10 +245,12 @@ const Home = () => {
             </h1>
 
             {/* Desk-calendar specialization flip animation */}
-            <SpecializationCalendar />
+            <div className="relative z-10">
+              <SpecializationCalendar />
+            </div>
 
             {/* Description */}
-            <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
+            <p className="relative z-10 text-gray-400 text-sm sm:text-base leading-relaxed max-w-lg mb-8">
               Specializing in{" "}
               <span className="text-purple-400 font-semibold">React</span>,{" "}
               <span className="text-purple-400 font-semibold">Node.js</span>,{" "}
@@ -258,7 +260,7 @@ const Home = () => {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row w-full sm:w-auto items-center gap-4 mb-10">
+            <div className="relative z-10 flex flex-col sm:flex-row w-full sm:w-auto items-center gap-4 mb-10">
               <a
                 href="#projects"
                 className="ios-glass-btn-primary w-full sm:w-auto group relative flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold text-sm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"

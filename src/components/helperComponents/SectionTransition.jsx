@@ -1,52 +1,53 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Corner & center-bottom portal configurations for GSAP ScrollTrigger.
- * - When a section's bottom hits the bottom of the viewport, it pins in place.
- * - The next section (higher z-index) expands from a corner or center-bottom
- *   directly on top of the pinned previous section, never over a blank background.
+ * 60fps GPU-composited sticky-deck parallax transition:
+ * - Uses native CSS `position: sticky` with `top = min(0, vh - sectionHeight)`
+ *   so every section scrolls naturally until its full content is visible,
+ *   then STOPS cleanly at the bottom without GSAP `pin` height bugs.
+ * - Differential parallax speeds while the next card enters:
+ *   - Old section (`prevInner`) drifts downward (+140px), scales backward (0.90),
+ *     tilts slightly back (`rotateX: 2.5`), and dims into darkness (`prevScrim`).
+ *   - New section (`portalRef`) accelerates upward (+90px -> 0), leans slightly
+ *     forward (`rotateX: -3.5 -> 0`), and lands bright on top.
+ * - Pure GPU-composited properties (`y`, `scale`, `rotateX`, `scaleX`, `opacity`).
  */
-const ORIGIN_VARIANTS = {
+const CARD_VARIANTS = {
   hero: {
-    clipFrom: "circle(150% at 50% 50%)",
-    clipTo: "circle(150% at 50% 50%)",
-    scaleFrom: 1,
     yFrom: 0,
+    scaleFrom: 1,
+    rotateXFrom: 0,
     origin: "50% 50%",
   },
   "center-bottom": {
-    clipFrom: "circle(4vmax at 50% 100vh)",
-    clipTo: "circle(125vmax at 50% 100vh)",
-    scaleFrom: 0.94,
-    yFrom: 36,
-    origin: "50% 100vh",
+    yFrom: 88,
+    scaleFrom: 0.96,
+    rotateXFrom: -3.5,
+    origin: "50% 100%",
   },
   "corner-left": {
-    clipFrom: "circle(4vmax at 0% 100vh)",
-    clipTo: "circle(145vmax at 0% 100vh)",
-    scaleFrom: 0.94,
-    yFrom: 32,
-    origin: "0% 100vh",
+    yFrom: 84,
+    scaleFrom: 0.96,
+    rotateXFrom: -3.5,
+    origin: "35% 100%",
   },
   "corner-right": {
-    clipFrom: "circle(4vmax at 100% 100vh)",
-    clipTo: "circle(145vmax at 100% 100vh)",
-    scaleFrom: 0.94,
-    yFrom: 32,
-    origin: "100% 100vh",
+    yFrom: 84,
+    scaleFrom: 0.96,
+    rotateXFrom: -3.5,
+    origin: "65% 100%",
   },
   "frame-bottom": {
-    clipFrom: "inset(65% 32% 0% 32% round 44px)",
-    clipTo: "inset(0% 0% 0% 0% round 0px)",
-    scaleFrom: 0.94,
-    yFrom: 44,
-    origin: "50% 100vh",
+    yFrom: 96,
+    scaleFrom: 0.95,
+    rotateXFrom: -4,
+    origin: "50% 100%",
   },
 };
 
@@ -67,12 +68,54 @@ export default function SectionTransition({
   const glowRef = useRef(null);
   const badgeRef = useRef(null);
 
-  const isHero = variant === "hero";
-  const cfg = ORIGIN_VARIANTS[variant] || ORIGIN_VARIANTS["center-bottom"];
+  const [stickyTop, setStickyTop] = useState(0);
 
+  const isHero = variant === "hero";
+  const cfg = CARD_VARIANTS[variant] || CARD_VARIANTS["center-bottom"];
+
+  // Keep native CSS sticky `top` synced to the section's live height so tall
+  // sections scroll completely to their bottom before stopping.
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || isLast) return;
+
+    const updateStickyTop = () => {
+      if (window.innerWidth < 768) {
+        setStickyTop(0);
+        return;
+      }
+      const vh = window.innerHeight || 900;
+      const h = stageEl.offsetHeight || vh;
+      const nextTop = Math.min(0, vh - h);
+      setStickyTop(nextTop);
+    };
+
+    updateStickyTop();
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateStickyTop);
+      ro.observe(stageEl);
+    }
+    window.addEventListener("resize", updateStickyTop, { passive: true });
+    window.addEventListener("portfolio:section-mounted", updateStickyTop);
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", updateStickyTop);
+      window.removeEventListener("portfolio:section-mounted", updateStickyTop);
+    };
+  }, [isLast]);
+
+  // Differential GPU parallax between the stuck old section and incoming new card
   useEffect(() => {
     const stageEl = stageRef.current;
     if (!stageEl || isHero) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
 
     const isMobile = window.innerWidth < 768;
     const prevStage = stageEl.previousElementSibling;
@@ -80,62 +123,54 @@ export default function SectionTransition({
     const prevScrim = prevStage?.querySelector("[data-section-scrim]");
 
     const ctx = gsap.context(() => {
-      // 1. Pin previous section when its bottom hits the bottom of the viewport,
-      //    for 100vh of scroll while the new section expands over it.
-      if (prevStage && !isMobile) {
-        ScrollTrigger.create({
-          trigger: prevStage,
-          start: "bottom bottom",
-          end: () => `+=${window.innerHeight}`,
-          pin: true,
-          pinSpacing: false,
-          invalidateOnRefresh: true,
-        });
-      }
-
-      // 2. Scrub incoming portal expansion + previous section dimming/scale
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: stageEl,
           start: "top bottom",
           end: isMobile ? "top 35%" : isLast ? "top 18%" : "top top",
-          scrub: isMobile ? 0.9 : 1.8,
+          scrub: isMobile ? 0.35 : 0.45,
           invalidateOnRefresh: true,
         },
       });
 
+      // 1. New section: faster upward parallax, leaning slightly forward & bright
       if (portalRef.current) {
         if (isMobile) {
           tl.fromTo(
             portalRef.current,
-            { opacity: 0.85, y: 20 },
-            { opacity: 1, y: 0, ease: "power2.out" },
+            { y: 24, force3D: true },
+            { y: 0, ease: "power2.out", force3D: true },
             0
           );
         } else {
           tl.fromTo(
             portalRef.current,
             {
-              clipPath: cfg.clipFrom,
-              scale: cfg.scaleFrom,
+              transformPerspective: 1200,
               y: cfg.yFrom,
+              scale: cfg.scaleFrom,
+              rotateX: cfg.rotateXFrom,
+              force3D: true,
             },
             {
-              clipPath: cfg.clipTo,
-              scale: 1,
+              transformPerspective: 1200,
               y: 0,
-              ease: "power3.in",
+              scale: 1,
+              rotateX: 0,
+              ease: "power2.out",
+              force3D: true,
             },
             0
           );
         }
       }
 
+      // 2. Old section (stopped by sticky): drifts downward & backward into darkness
       if (prevScrim && !isMobile) {
         tl.fromTo(
           prevScrim,
           { opacity: 0 },
-          { opacity: 0.72, ease: "power1.inOut" },
+          { opacity: 0.82, ease: "none" },
           0
         );
       }
@@ -143,8 +178,21 @@ export default function SectionTransition({
       if (prevInner && !isMobile) {
         tl.fromTo(
           prevInner,
-          { scale: 1 },
-          { scale: 0.94, ease: "power1.inOut" },
+          {
+            transformPerspective: 1200,
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            force3D: true,
+          },
+          {
+            transformPerspective: 1200,
+            y: 140,
+            scale: 0.9,
+            rotateX: 2.5,
+            ease: "none",
+            force3D: true,
+          },
           0
         );
       }
@@ -153,54 +201,70 @@ export default function SectionTransition({
       if (beamRef.current) {
         tl.fromTo(
           beamRef.current,
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 0.85, ease: "power2.out" },
-          0.15
+          { scaleX: 0, opacity: 0, force3D: true },
+          { scaleX: 1, opacity: 0.9, ease: "power2.out", force3D: true },
+          0.1
         );
       }
       if (glowRef.current) {
         tl.fromTo(
           glowRef.current,
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 0.45, ease: "power2.out" },
-          0.15
+          { scaleX: 0, opacity: 0, force3D: true },
+          { scaleX: 1, opacity: 0.5, ease: "power2.out", force3D: true },
+          0.1
         );
       }
       if (badgeRef.current) {
         tl.fromTo(
           badgeRef.current,
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 0.9, ease: "power2.out" },
-          0.2
+          { y: 12, opacity: 0, force3D: true },
+          { y: 0, opacity: 0.95, ease: "power2.out", force3D: true },
+          0.15
         );
       }
     }, stageEl);
 
+    let refreshRaf = null;
     const handleRefresh = () => {
-      requestAnimationFrame(() => ScrollTrigger.refresh());
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      refreshRaf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
     };
     window.addEventListener("portfolio:section-mounted", handleRefresh);
 
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined" && prevStage) {
+      resizeObserver = new ResizeObserver(handleRefresh);
+      resizeObserver.observe(prevStage);
+    }
+
     return () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener("portfolio:section-mounted", handleRefresh);
       ctx.revert();
     };
-  }, [isHero, isLast, cfg.clipFrom, cfg.clipTo, cfg.scaleFrom, cfg.yFrom]);
+  }, [isHero, isLast, cfg.rotateXFrom, cfg.scaleFrom, cfg.yFrom]);
 
   return (
     <div
       ref={stageRef}
       data-section-stage={variant}
-      style={{ zIndex }}
-      className="relative min-h-screen overflow-x-clip"
+      style={{
+        zIndex,
+        position: isLast ? "relative" : "sticky",
+        top: isLast ? undefined : `${stickyTop}px`,
+      }}
+      className="min-h-screen overflow-x-clip"
     >
-      {/* Inner wrapper for outgoing scale */}
+      {/* Inner wrapper for outgoing downward/backward parallax */}
       <div
         ref={innerRef}
         data-section-inner
         className="relative min-h-screen will-change-transform origin-center"
       >
-        {/* Outgoing dark scrim: starts at opacity 0, only darkens when next section covers it */}
+        {/* Outgoing dark scrim: darkens old section as new card covers it */}
         <div
           ref={scrimRef}
           data-section-scrim
@@ -208,11 +272,15 @@ export default function SectionTransition({
           className="pointer-events-none absolute inset-0 z-30 bg-[#030108] opacity-0"
         />
 
-        {/* Incoming portal container */}
+        {/* Incoming card container */}
         <div
           ref={portalRef}
           style={{ transformOrigin: cfg.origin }}
-          className={`relative z-10 min-h-screen ${isHero ? "" : "bg-[#05020d]"} will-change-transform`}
+          className={`relative z-10 min-h-screen will-change-transform ${
+            isHero
+              ? ""
+              : "bg-[#05020d] pb-16 rounded-t-3xl border-t border-white/15 shadow-[0_-24px_60px_rgba(0,0,0,0.85)]"
+          }`}
         >
           {/* Luminous Chapter Horizon Seam */}
           {!isHero && (chapter || title) && (
@@ -231,7 +299,7 @@ export default function SectionTransition({
                 />
                 <div
                   ref={badgeRef}
-                  className="absolute inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#080414]/90 px-3.5 py-1 shadow-[0_0_24px_rgba(168,85,247,0.28)] backdrop-blur-md"
+                  className="absolute inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#080414]/95 px-3.5 py-1 shadow-[0_0_24px_rgba(168,85,247,0.28)]"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.9)]" />
                   <span className="font-mono text-[10px] font-medium tracking-[0.22em] text-gray-300 uppercase">

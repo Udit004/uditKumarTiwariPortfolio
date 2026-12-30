@@ -43,7 +43,7 @@ const Experience = () => {
                 key={exp.id}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{
                   duration: 0.45,
                   delay: index * 0.08,
