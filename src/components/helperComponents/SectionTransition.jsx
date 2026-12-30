@@ -69,21 +69,32 @@ export default function SectionTransition({
   const badgeRef = useRef(null);
 
   const [stickyTop, setStickyTop] = useState(0);
+  const [useNormalScroll, setUseNormalScroll] = useState(false);
 
   const isHero = variant === "hero";
   const cfg = CARD_VARIANTS[variant] || CARD_VARIANTS["center-bottom"];
 
+  // Use normal native document-flow scrolling on mobile and tablet devices
+  useEffect(() => {
+    const checkViewport = () => {
+      const isMobileOrTablet =
+        window.innerWidth < 1024 ||
+        window.matchMedia("(pointer: coarse)").matches;
+      setUseNormalScroll(isMobileOrTablet);
+    };
+
+    checkViewport();
+    window.addEventListener("resize", checkViewport, { passive: true });
+    return () => window.removeEventListener("resize", checkViewport);
+  }, []);
+
   // Keep native CSS sticky `top` synced to the section's live height so tall
-  // sections scroll completely to their bottom before stopping.
+  // sections scroll completely to their bottom before stopping (desktop only).
   useEffect(() => {
     const stageEl = stageRef.current;
-    if (!stageEl || isLast) return;
+    if (!stageEl || isLast || useNormalScroll) return;
 
     const updateStickyTop = () => {
-      if (window.innerWidth < 768) {
-        setStickyTop(0);
-        return;
-      }
       const vh = window.innerHeight || 900;
       const h = stageEl.offsetHeight || vh;
       const nextTop = Math.min(0, vh - h);
@@ -105,19 +116,18 @@ export default function SectionTransition({
       window.removeEventListener("resize", updateStickyTop);
       window.removeEventListener("portfolio:section-mounted", updateStickyTop);
     };
-  }, [isLast]);
+  }, [isLast, useNormalScroll]);
 
-  // Differential GPU parallax between the stuck old section and incoming new card
+  // Differential GPU parallax between the stuck old section and incoming new card (desktop only)
   useEffect(() => {
     const stageEl = stageRef.current;
-    if (!stageEl || isHero) return;
+    if (!stageEl || isHero || useNormalScroll) return;
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
-    const isMobile = window.innerWidth < 768;
     const prevStage = stageEl.previousElementSibling;
     const prevInner = prevStage?.querySelector("[data-section-inner]");
     const prevScrim = prevStage?.querySelector("[data-section-scrim]");
@@ -127,46 +137,37 @@ export default function SectionTransition({
         scrollTrigger: {
           trigger: stageEl,
           start: "top bottom",
-          end: isMobile ? "top 35%" : isLast ? "top 18%" : "top top",
-          scrub: isMobile ? 0.35 : 0.45,
+          end: isLast ? "top 18%" : "top top",
+          scrub: 0.45,
           invalidateOnRefresh: true,
         },
       });
 
       // 1. New section: faster upward parallax, leaning slightly forward & bright
       if (portalRef.current) {
-        if (isMobile) {
-          tl.fromTo(
-            portalRef.current,
-            { y: 24, force3D: true },
-            { y: 0, ease: "power2.out", force3D: true },
-            0
-          );
-        } else {
-          tl.fromTo(
-            portalRef.current,
-            {
-              transformPerspective: 1200,
-              y: cfg.yFrom,
-              scale: cfg.scaleFrom,
-              rotateX: cfg.rotateXFrom,
-              force3D: true,
-            },
-            {
-              transformPerspective: 1200,
-              y: 0,
-              scale: 1,
-              rotateX: 0,
-              ease: "power2.out",
-              force3D: true,
-            },
-            0
-          );
-        }
+        tl.fromTo(
+          portalRef.current,
+          {
+            transformPerspective: 1200,
+            y: cfg.yFrom,
+            scale: cfg.scaleFrom,
+            rotateX: cfg.rotateXFrom,
+            force3D: true,
+          },
+          {
+            transformPerspective: 1200,
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            ease: "power2.out",
+            force3D: true,
+          },
+          0
+        );
       }
 
       // 2. Old section (stopped by sticky): drifts downward & backward into darkness
-      if (prevScrim && !isMobile) {
+      if (prevScrim) {
         tl.fromTo(
           prevScrim,
           { opacity: 0 },
@@ -175,7 +176,7 @@ export default function SectionTransition({
         );
       }
 
-      if (prevInner && !isMobile) {
+      if (prevInner) {
         tl.fromTo(
           prevInner,
           {
@@ -245,7 +246,7 @@ export default function SectionTransition({
       window.removeEventListener("portfolio:section-mounted", handleRefresh);
       ctx.revert();
     };
-  }, [isHero, isLast, cfg.rotateXFrom, cfg.scaleFrom, cfg.yFrom]);
+  }, [isHero, isLast, useNormalScroll, cfg.rotateXFrom, cfg.scaleFrom, cfg.yFrom]);
 
   return (
     <div
@@ -253,8 +254,8 @@ export default function SectionTransition({
       data-section-stage={variant}
       style={{
         zIndex,
-        position: isLast ? "relative" : "sticky",
-        top: isLast ? undefined : `${stickyTop}px`,
+        position: isLast || useNormalScroll ? "relative" : "sticky",
+        top: isLast || useNormalScroll ? undefined : `${stickyTop}px`,
       }}
       className="min-h-screen overflow-x-clip"
     >
@@ -262,7 +263,9 @@ export default function SectionTransition({
       <div
         ref={innerRef}
         data-section-inner
-        className="relative min-h-screen will-change-transform origin-center"
+        className={`relative min-h-screen origin-center ${
+          useNormalScroll ? "" : "will-change-transform"
+        }`}
       >
         {/* Outgoing dark scrim: darkens old section as new card covers it */}
         <div
@@ -276,7 +279,9 @@ export default function SectionTransition({
         <div
           ref={portalRef}
           style={{ transformOrigin: cfg.origin }}
-          className={`relative z-10 min-h-screen will-change-transform ${
+          className={`relative z-10 min-h-screen ${
+            useNormalScroll ? "" : "will-change-transform"
+          } ${
             isHero
               ? ""
               : "bg-[#05020d] pb-16 rounded-t-3xl border-t border-white/15 shadow-[0_-24px_60px_rgba(0,0,0,0.85)]"
